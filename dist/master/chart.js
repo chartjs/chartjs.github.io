@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aJ as requestAnimFrame, aK as resolve, ai as effects, aa as color, ay as isObject, b6 as defaults, at as isArray, r as _descriptors, av as isFunction, b5 as valueOrDefault, b4 as unlistenArrayEvents, aA as listenArrayEvents, aL as resolveObjectKey, au as isNumberFinite, ad as defined, aP as sign, ab as createContext, aw as isNullOrUndef, g as _arrayUnique, a$ as toRadians, T as TAU, a_ as toPercentage, aV as toDimension, al as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, W as _scaleRangesChanged, ax as isNumber, O as _parseObjectDataRadialScale, aq as getRelativePosition, V as _rlookupByKey, J as _lookupByKey, C as _isPointInArea, am as getAngleFromPoint, aZ as toPadding, ah as each, ap as getMaximumSize, v as _getParentNode, aH as readUsedSize, aT as throttled, aS as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, aj as finiteOrDefault, a6 as callback, _ as _addGrace, E as _limitValue, aU as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a8 as clipArea, aI as renderText, b3 as unclipArea, aW as toFont, d as _alignStartEnd, a1 as _toLeftRightCenter, b7 as overrides, aC as merge, m as _capitalize, b8 as descriptors, h as _attachContext, aD as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b2 as uid, ac as debounce, aN as retinaScale, a7 as clearCanvas, aO as setsEqual, an as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, z as _isBetween, N as _normalizeAngle, U as _readValueToProps, a2 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, Z as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, $ as _steppedLineTo, i as _bezierCurveTo, af as drawPoint, a3 as addRoundedRectPath, b0 as toTRBL, b1 as toTRBLCorners, k as _boundSegment, ar as getRtlAdapter, aG as overrideTextDirection, aM as restoreTextDirection, ag as drawPointLegend, a0 as _textX, aF as noop, ae as distanceBetweenPoints, X as _setMinAndMaxByKey, aE as niceNum, p as _decimalPlaces, a4 as almostEquals, a5 as almostWhole, b9 as Ticks, aB as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, J as _lookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, ba as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -5886,6 +5886,7 @@ class Chart {
         this.currentDevicePixelRatio = undefined;
         this.chartArea = undefined;
         this._active = [];
+        this._activeSetByCode = false;
         this._lastEvent = undefined;
         this._listeners = {};
          this._responsiveListeners = undefined;
@@ -6630,6 +6631,7 @@ class Chart {
                 index
             };
         }).filter(({ element })=>element));
+        this._activeSetByCode = true;
         const changed = !_elementsEqual(active, lastActive);
         if (changed) {
             this._active = active;
@@ -6662,7 +6664,7 @@ class Chart {
                 datasetIndex = item.datasetIndex;
                 controller = this.isDatasetVisible(datasetIndex) && this.getDatasetMeta(datasetIndex).controller;
             }
-            return !!controller && controller._isDataVisible(item.index);
+            return !!controller && !!controller._cachedMeta.data[item.index] && controller._isDataVisible(item.index);
         };
     }
  _filterActive(items) {
@@ -6716,6 +6718,9 @@ class Chart {
             this._active = active;
             this._updateHoverStyles(active, previous, replay);
         }
+        if (_pointerOwnsActive(inChartArea, replay, changed)) {
+            this._activeSetByCode = false;
+        }
         this._lastEvent = lastEvent;
         return changed;
     }
@@ -6724,7 +6729,7 @@ class Chart {
             return [];
         }
         if (!inChartArea) {
-            return lastActive;
+            return this._activeSetByCode ? lastActive : [];
         }
         const hoverOptions = this.options.hover;
         return this.getElementsAtEventForMode(e, hoverOptions.mode, hoverOptions, useFinalPosition);
@@ -9708,6 +9713,7 @@ class Tooltip extends Element {
         super();
         this.opacity = 0;
         this._active = [];
+        this._activeSetByCode = false;
         this._eventPosition = undefined;
         this._size = undefined;
         this._cachedAnimations = undefined;
@@ -10190,6 +10196,16 @@ class Tooltip extends Element {
             ctx.restore();
         }
     }
+ _dropHiddenActive() {
+        const lastActive = this._active;
+        const active = this.chart._filterActive(lastActive);
+        if (active.length !== lastActive.length) {
+            this._active = active;
+            if (this.options.enabled || this.options.external) {
+                this.update(true);
+            }
+        }
+    }
  getActiveElements() {
         return this._active || [];
     }
@@ -10206,6 +10222,7 @@ class Tooltip extends Element {
                 index
             };
         }).filter(({ element })=>element);
+        this._activeSetByCode = true;
         const changed = !_elementsEqual(lastActive, active);
         const positionChanged = this._positionChanged(active, eventPosition);
         if (changed || positionChanged) {
@@ -10224,7 +10241,11 @@ class Tooltip extends Element {
         const lastActive = this._active || [];
         const active = this._getActiveElements(e, lastActive, replay, inChartArea);
         const positionChanged = this._positionChanged(active, e);
-        const changed = replay || !_elementsEqual(active, lastActive) || positionChanged;
+        const elementsChanged = !_elementsEqual(active, lastActive);
+        const changed = replay || elementsChanged || positionChanged;
+        if (_pointerOwnsActive(inChartArea, replay, elementsChanged)) {
+            this._activeSetByCode = false;
+        }
         if (changed) {
             this._active = active;
             if (options.enabled || options.external) {
@@ -10243,10 +10264,7 @@ class Tooltip extends Element {
             return [];
         }
         if (!inChartArea) {
-            return lastActive.filter((i)=>{
-                const controller = this.chart.data.datasets[i.datasetIndex] && this.chart.getDatasetMeta(i.datasetIndex).controller;
-                return controller && controller.getParsed(i.index) !== undefined;
-            });
+            return this._activeSetByCode ? this.chart._filterActive(lastActive) : [];
         }
         const active = this.chart.getElementsAtEventForMode(e, options.mode, options, replay);
         if (options.reverse) {
@@ -10275,6 +10293,11 @@ var plugin_tooltip = {
     beforeUpdate (chart, _args, options) {
         if (chart.tooltip) {
             chart.tooltip.initialize(options);
+        }
+    },
+    afterUpdate (chart) {
+        if (chart.tooltip) {
+            chart.tooltip._dropHiddenActive();
         }
     },
     reset (chart, _args, options) {
