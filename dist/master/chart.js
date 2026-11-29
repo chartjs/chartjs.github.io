@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, ba as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, Z as _splitKey, av as isNumberFinite, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, ba as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -210,6 +210,9 @@ class Animation {
             ]);
         }
     }
+ retarget(target) {
+        this._target = target;
+    }
     cancel() {
         if (this._active) {
             this.tick(Date.now());
@@ -262,6 +265,7 @@ class Animations {
     constructor(chart, config){
         this._chart = chart;
         this._properties = new Map();
+        this._pathProperties = new Map();
         this.configure(config);
     }
     configure(config) {
@@ -287,6 +291,7 @@ class Animations {
                 }
             });
         });
+        loadPaths(animatedProps, this._pathProperties);
     }
  _animateOptions(target, values) {
         const newOptions = values.options;
@@ -296,7 +301,7 @@ class Animations {
         }
         const animations = this._createAnimations(options, newOptions);
         if (newOptions.$shared) {
-            awaitAll(target.options.$animations, newOptions).then(()=>{
+            awaitAll(target.options.$animations, newOptions, this._pathProperties).then(()=>{
                 target.options = newOptions;
             }, ()=>{
             });
@@ -305,6 +310,7 @@ class Animations {
     }
  _createAnimations(target, values) {
         const animatedProps = this._properties;
+        const paths = this._pathProperties;
         const animations = [];
         const running = target.$animations || (target.$animations = {});
         const props = Object.keys(values);
@@ -320,22 +326,12 @@ class Animations {
                 continue;
             }
             const value = values[prop];
-            let animation = running[prop];
-            const cfg = animatedProps.get(prop);
-            if (animation) {
-                if (cfg && animation.active()) {
-                    animation.update(cfg, value, date);
-                    continue;
-                } else {
-                    animation.cancel();
-                }
+            const items = paths.get(prop);
+            if (items) {
+                animatePaths(animatedProps, running, target, prop, value, items, date, animations);
+            } else {
+                animateProperty(animatedProps.get(prop), running, prop, target, prop, value, date, animations);
             }
-            if (!cfg || !cfg.duration) {
-                target[prop] = value;
-                continue;
-            }
-            running[prop] = animation = new Animation(cfg, target, prop, value);
-            animations.push(animation);
         }
         return animations;
     }
@@ -385,13 +381,146 @@ class Animations {
     }
     return false;
 }
-function awaitAll(animations, properties) {
+ function loadPaths(props, paths) {
+    paths.clear();
+    for (const prop of props.keys()){
+        const item = parsePath(prop);
+        if (item) {
+            const root = item.path[0];
+            const items = paths.get(root);
+            if (items) {
+                items.push(item);
+            } else {
+                paths.set(root, [
+                    item
+                ]);
+            }
+        }
+    }
+}
+ function parsePath(prop) {
+    if (!prop.includes('.')) {
+        return;
+    }
+    const keys = _splitKey(prop);
+    if (keys.length < 2 || keys.some((k)=>!k.trim())) {
+        return;
+    }
+    return {
+        prop,
+        path: keys.slice(0, -1),
+        key: keys[keys.length - 1]
+    };
+}
+ function innerObject(root, path) {
+    let obj = root;
+    for(let i = 1; i < path.length && isObject(obj); i++){
+        obj = obj[path[i]];
+    }
+    return isObject(obj) ? obj : undefined;
+}
+ function previousValue(root, path, key) {
+    let obj = root;
+    for(let i = 1; i < path.length && isObject(obj); i++){
+        obj = obj[path[i]];
+    }
+    if (isNumberFinite(obj)) {
+        return obj;
+    }
+    return isObject(obj) ? obj[key] : undefined;
+}
+ function copyObject(obj) {
+    const copy = {};
+    for (const key of Object.getOwnPropertyNames(obj)){
+        copy[key] = obj[key];
+    }
+    return copy;
+}
+ function ownInnerObject(copy, value, path) {
+    let obj = copy;
+    let source = value;
+    for(let i = 1; i < path.length; i++){
+        const key = path[i];
+        source = source[key];
+        if (obj[key] === source) {
+            obj[key] = copyObject(source);
+        }
+        obj = obj[key];
+    }
+    return obj;
+}
+ function animateProperty(cfg, running, name, target, key, value, date, animations) {
+    let animation = running[name];
+    if (animation) {
+        if (cfg && animation.active()) {
+            animation.update(cfg, value, date);
+            return;
+        }
+        animation.cancel();
+    }
+    if (!cfg || !cfg.duration) {
+        target[key] = value;
+        return;
+    }
+    running[name] = animation = new Animation(cfg, target, key, value);
+    animations.push(animation);
+}
+ function animatedPaths(animatedProps, running, value, items) {
+    const animated = [];
+    for (const item of items){
+        const animation = running[item.prop];
+        const active = animation && animation.active();
+        if (innerObject(value, item.path) && (active || animatedProps.get(item.prop).duration)) {
+            animated.push(item);
+        } else if (active) {
+            animation.cancel();
+        }
+    }
+    return animated;
+}
+ function animatePaths(animatedProps, running, target, root, value, items, date, animations) {
+    const animated = animatedPaths(animatedProps, running, value, items);
+    if (!animated.length) {
+        animateProperty(animatedProps.get(root), running, root, target, root, value, date, animations);
+        return;
+    }
+    const rootAnimation = running[root];
+    if (rootAnimation) {
+        rootAnimation.cancel();
+    }
+    const previous = target[root];
+    const copy = target[root] = copyObject(value);
+    for (const item of animated){
+        const obj = ownInnerObject(copy, value, item.path);
+        const key = item.key;
+        const to = obj[key];
+        const from = previousValue(previous, item.path, key);
+        if (from !== undefined) {
+            obj[key] = from;
+        }
+        const animation = running[item.prop];
+        if (animation && animation.active()) {
+            animation.retarget(obj);
+        }
+        animateProperty(animatedProps.get(item.prop), running, item.prop, obj, key, to, date, animations);
+    }
+}
+function awaitAll(animations, properties, paths) {
     const running = [];
     const keys = Object.keys(properties);
     for(let i = 0; i < keys.length; i++){
         const anim = animations[keys[i]];
         if (anim && anim.active()) {
             running.push(anim.wait());
+        }
+        const items = paths.get(keys[i]);
+        if (items) {
+            for (const item of items){
+                const pathAnim = animations[item.prop];
+                if (pathAnim && pathAnim.active()) {
+                    running.push(pathAnim.wait());
+                }
+            }
         }
     }
     return Promise.all(running);
@@ -2981,12 +3110,15 @@ function getAreaCenter(element, area, useFinalPosition) {
     }
     return items;
 }
+ function getIndexModeAxis(chart) {
+    return chart.options.indexAxis === 'y' ? 'y' : 'x';
+}
  var Interaction = {
     evaluateInteractionItems,
     modes: {
  index (chart, e, options, useFinalPosition) {
             const position = getRelativePosition(e, chart);
-            const axis = options.axis || 'x';
+            const axis = options.axis || getIndexModeAxis(chart);
             const includeInvisible = options.includeInvisible || false;
             const items = options.intersect ? getIntersectItems(chart, position, axis, useFinalPosition, includeInvisible) : getNearestItems(chart, position, axis, false, useFinalPosition, includeInvisible);
             const elements = [];
