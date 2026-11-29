@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, J as _lookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, ba as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, ba as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -1278,6 +1278,27 @@ function getAllScaleValues(scale, type) {
     const visibleStacks = new Set(metasets.filter((meta)=>meta.visible && hasBar(meta)).map((meta)=>meta.stack));
     return metasets.filter((meta)=>meta.visible || meta.stack !== undefined && visibleStacks.has(meta.stack));
 }
+ function findParsed(meta, axis, value, dataIndex) {
+    const parsed = meta._parsed;
+    if (!meta._sorted) {
+        return parsed.find((item)=>item[axis] === value);
+    }
+    const guess = parsed[dataIndex];
+    const isFirst = dataIndex === 0 || parsed[dataIndex - 1] && parsed[dataIndex - 1][axis] !== value;
+    if (guess && guess[axis] === value && isFirst) {
+        return guess;
+    }
+    const { lo, hi } = _lookupByKey(parsed, axis, value);
+    for (const item of [
+        parsed[lo],
+        parsed[hi]
+    ]){
+        if (item && item[axis] === value) {
+            return item;
+        }
+    }
+    return undefined;
+}
  function computeMinSampleSize(meta) {
     const scale = meta.iScale;
     const values = getAllScaleValues(scale, meta.type);
@@ -1599,7 +1620,7 @@ class BarController extends DatasetController {
         const currentParsed = this._cachedMeta.controller.getParsed(dataIndex);
         const iScaleValue = currentParsed && currentParsed[iScale.axis];
         const skipNull = (meta)=>{
-            const parsed = meta._parsed.find((item)=>item[iScale.axis] === iScaleValue);
+            const parsed = findParsed(meta, iScale.axis, iScaleValue, dataIndex);
             const val = parsed && parsed[meta.vScale.axis];
             if (isNullOrUndef(val) || isNaN(val)) {
                 return true;
