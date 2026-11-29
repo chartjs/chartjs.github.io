@@ -2782,7 +2782,10 @@ var adapters = {
     _date: DateAdapterBase
 };
 
-function binarySearch(metaset, axis, value, intersect) {
+function getAreaCenter(element, area, useFinalPosition) {
+    return element._getAreaCenter ? element._getAreaCenter(area, useFinalPosition) : undefined;
+}
+ function binarySearch(metaset, axis, value, intersect) {
     const { controller, data, _sorted } = metaset;
     const iScale = controller._cachedMeta.iScale;
     const spanGaps = metaset.dataset ? metaset.dataset.options ? metaset.dataset.options.spanGaps : null : null;
@@ -2846,16 +2849,21 @@ function binarySearch(metaset, axis, value, intersect) {
         return items;
     }
     const evaluationFunc = function(element, datasetIndex, index) {
-        if (!includeInvisible && !_isPointInArea(element, chart.chartArea, 0)) {
+        if (!element.inRange(position.x, position.y, useFinalPosition)) {
             return;
         }
-        if (element.inRange(position.x, position.y, useFinalPosition)) {
-            items.push({
-                element,
-                datasetIndex,
-                index
-            });
+        if (!includeInvisible) {
+            const areaCenter = getAreaCenter(element, chart.chartArea, useFinalPosition);
+            const visible = areaCenter === undefined ? _isPointInArea(element, chart.chartArea, 0) : areaCenter !== null;
+            if (!visible) {
+                return;
+            }
         }
+        items.push({
+            element,
+            datasetIndex,
+            index
+        });
     };
     evaluateInteractionItems(chart, axis, position, evaluationFunc, true);
     return items;
@@ -2891,12 +2899,22 @@ function binarySearch(metaset, axis, value, intersect) {
         if (intersect && !inRange) {
             return;
         }
+        const areaCenter = getAreaCenter(element, chart.chartArea, useFinalPosition);
+        if (areaCenter !== undefined) {
+            const barCenter = areaCenter || (includeInvisible ? element.getCenterPoint(useFinalPosition) : null);
+            if (barCenter) {
+                addItem(distanceMetric(position, barCenter), element, datasetIndex, index);
+            }
+            return;
+        }
         const center = element.getCenterPoint(useFinalPosition);
         const pointInArea = !!includeInvisible || chart.isPointInArea(center);
         if (!pointInArea && !inRange) {
             return;
         }
-        const distance = distanceMetric(position, center);
+        addItem(distanceMetric(position, center), element, datasetIndex, index);
+    }
+    function addItem(distance, element, datasetIndex, index) {
         if (distance < minDistance) {
             items = [
                 {
@@ -7631,6 +7649,23 @@ class BarElement extends Element {
             y: horizontal ? y : (y + base) / 2
         };
     }
+ _getAreaCenter(area, useFinalPosition) {
+        if (this.getCenterPoint !== BarElement.prototype.getCenterPoint) {
+            return undefined;
+        }
+        const bounds = getBarBounds(this, useFinalPosition);
+        const left = Math.max(bounds.left, area.left);
+        const right = Math.min(bounds.right, area.right);
+        const top = Math.max(bounds.top, area.top);
+        const bottom = Math.min(bounds.bottom, area.bottom);
+        if (!(left <= right && top <= bottom)) {
+            return null;
+        }
+        return {
+            x: (left + right) / 2,
+            y: (top + bottom) / 2
+        };
+    }
     getRange(axis) {
         return axis === 'x' ? this.width / 2 : this.height / 2;
     }
@@ -9393,11 +9428,32 @@ var plugin_subtitle = {
     }
 };
 
+function getChartArea(tooltip) {
+    return tooltip && tooltip.chart ? tooltip.chart.chartArea : undefined;
+}
+ function getMeasurePoint(el, chartArea) {
+    const areaCenter = chartArea && el._getAreaCenter && el._getAreaCenter(chartArea);
+    return areaCenter || el.getCenterPoint();
+}
+ function getAnchorPosition(el, chartArea) {
+    const position = el.tooltipPosition();
+    const areaCenter = chartArea && el._getAreaCenter && el._getAreaCenter(chartArea);
+    if (!areaCenter) {
+        return position;
+    }
+    const center = el.getCenterPoint();
+    const base = {
+        x: 2 * center.x - position.x,
+        y: 2 * center.y - position.y
+    };
+    return _isPointInArea(position, chartArea) && _isPointInArea(base, chartArea) ? position : areaCenter;
+}
 const positioners = {
  average (items) {
         if (!items.length) {
             return false;
         }
+        const chartArea = getChartArea(this);
         let i, len;
         let xSet = new Set();
         let y = 0;
@@ -9405,7 +9461,7 @@ const positioners = {
         for(i = 0, len = items.length; i < len; ++i){
             const el = items[i].element;
             if (el && el.hasValue()) {
-                const pos = el.tooltipPosition();
+                const pos = getAnchorPosition(el, chartArea);
                 xSet.add(pos.x);
                 y += pos.y;
                 ++count;
@@ -9426,6 +9482,7 @@ const positioners = {
         if (!items.length) {
             return false;
         }
+        const chartArea = getChartArea(this);
         let x = eventPosition.x;
         let y = eventPosition.y;
         let minDistance = Number.POSITIVE_INFINITY;
@@ -9433,7 +9490,7 @@ const positioners = {
         for(i = 0, len = items.length; i < len; ++i){
             const el = items[i].element;
             if (el && el.hasValue()) {
-                const center = el.getCenterPoint();
+                const center = getMeasurePoint(el, chartArea);
                 const d = distanceBetweenPoints(eventPosition, center);
                 if (d < minDistance) {
                     minDistance = d;
@@ -9442,7 +9499,7 @@ const positioners = {
             }
         }
         if (nearestElement) {
-            const tp = nearestElement.tooltipPosition();
+            const tp = getAnchorPosition(nearestElement, chartArea);
             x = tp.x;
             y = tp.y;
         }
