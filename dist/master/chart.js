@@ -7133,10 +7133,10 @@ function setStyle(ctx, options, style = options) {
     ctx.lineWidth = valueOrDefault(style.borderWidth, options.borderWidth);
     ctx.strokeStyle = valueOrDefault(style.borderColor, options.borderColor);
 }
-function lineTo(ctx, previous, target) {
+function lineTo(ctx, _previous, target) {
     ctx.lineTo(target.x, target.y);
 }
- function getLineMethod(options) {
+function getLineMethod(options) {
     if (options.stepped) {
         return _steppedLineTo;
     }
@@ -7219,6 +7219,7 @@ function pathVars(points, segment, params = {}) {
         lastY = y;
     }
     drawGroup(ctx, avgX, minY, maxY, lastY);
+    return undefined;
 }
  function drawGroup(ctx, avgX, minY, maxY, lastY) {
     if (minY !== maxY) {
@@ -7278,7 +7279,7 @@ function draw(ctx, line, start, count) {
 }
 class LineElement extends Element {
     static id = 'line';
- static defaults = {
+    static defaults = {
         borderCapStyle: 'butt',
         borderDash: [],
         borderDashOffset: 0,
@@ -7291,7 +7292,7 @@ class LineElement extends Element {
         stepped: false,
         tension: 0
     };
- static defaultRoutes = {
+    static defaultRoutes = {
         backgroundColor: 'backgroundColor',
         borderColor: 'borderColor'
     };
@@ -7357,7 +7358,7 @@ class LineElement extends Element {
             end: value
         });
         if (!segments.length) {
-            return;
+            return undefined;
         }
         const result = [];
         const _interpolate = _getInterpolationMethod(options);
@@ -7395,7 +7396,7 @@ class LineElement extends Element {
         }
         return !!loop;
     }
- draw(ctx, chartArea, start, count) {
+ draw(ctx, _chartArea, start, count) {
         const options = this.options || {};
         const points = this.points || [];
         if (points.length && options.borderWidth) {
