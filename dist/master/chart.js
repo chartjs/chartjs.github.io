@@ -4511,14 +4511,15 @@ class Scale extends Element {
  _convertTicksToLabels(ticks) {
         this.beforeTickToLabelConversion();
         this.generateTickLabels(ticks);
-        let i, ilen;
+        let i, ilen, tick;
+        let count = 0;
         for(i = 0, ilen = ticks.length; i < ilen; i++){
-            if (isNullOrUndef(ticks[i].label)) {
-                ticks.splice(i, 1);
-                ilen--;
-                i--;
+            tick = ticks[i];
+            if (!isNullOrUndef(tick.label)) {
+                ticks[count++] = tick;
             }
         }
+        ticks.length = count;
         this.afterTickToLabelConversion();
     }
  _getLabelSizes() {
