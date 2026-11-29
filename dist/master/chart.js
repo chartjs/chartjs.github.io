@@ -6264,7 +6264,7 @@ class Chart {
             let meta = this.getDatasetMeta(i);
             const type = dataset.type || this.config.type;
             if (meta.type && meta.type !== type) {
-                this._destroyDatasetMeta(i);
+                this._destroyDatasetMeta(this._metasets.indexOf(meta));
                 meta = this.getDatasetMeta(i);
             }
             meta.type = type;
