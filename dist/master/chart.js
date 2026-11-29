@@ -1619,7 +1619,7 @@ function setInflateAmount(properties, { inflateAmount }, ratio) {
 }
 class BarController extends DatasetController {
     static id = 'bar';
- static defaults = {
+    static defaults = {
         datasetElementType: false,
         dataElementType: 'bar',
         categoryPercentage: 0.8,
@@ -1638,7 +1638,7 @@ class BarController extends DatasetController {
             }
         }
     };
- static overrides = {
+    static overrides = {
         scales: {
             _index_: {
                 type: 'category',
@@ -1674,7 +1674,7 @@ class BarController extends DatasetController {
         }
         return parsed;
     }
- updateRangeFromParsed(range, scale, parsed, stack) {
+    updateRangeFromParsed(range, scale, parsed, stack) {
         super.updateRangeFromParsed(range, scale, parsed, stack);
         const custom = parsed._custom;
         if (custom && scale === this._cachedMeta.vScale) {
@@ -1682,10 +1682,10 @@ class BarController extends DatasetController {
             range.max = Math.max(range.max, custom.max);
         }
     }
- getMaxOverflow() {
+    getMaxOverflow() {
         return 0;
     }
- getLabelAndValue(index) {
+    getLabelAndValue(index) {
         const meta = this._cachedMeta;
         const { iScale, vScale } = meta;
         const parsed = this.getParsed(index);
@@ -1775,7 +1775,7 @@ class BarController extends DatasetController {
  _getStackCount(index) {
         return this._getStacks(undefined, index).length;
     }
-    _getAxisCount() {
+ _getAxisCount() {
         return this._getAxis().length;
     }
     getFirstScaleIdForIndexAxis() {
@@ -1783,7 +1783,7 @@ class BarController extends DatasetController {
         const indexScaleId = this.chart.options.indexAxis;
         return Object.keys(scales).filter((key)=>scales[key].axis === indexScaleId).shift();
     }
-    _getAxis() {
+ _getAxis() {
         const axis = {};
         const firstScaleAxisId = this.getFirstScaleIdForIndexAxis();
         const chartType = this.chart.config.type;
@@ -1891,8 +1891,7 @@ class BarController extends DatasetController {
         return {
             size,
             base,
-            head,
-            center: head + size / 2
+            head
         };
     }
  _calculateBarIndexPixels(index, ruler) {
