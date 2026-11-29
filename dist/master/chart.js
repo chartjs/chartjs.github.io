@@ -1672,8 +1672,24 @@ class BarController extends DatasetController {
             ratio: barThickness ? 1 : opts.categoryPercentage * opts.barPercentage
         };
     }
+ _resolveBase(index) {
+        const cache = this._cachedDataOpts;
+        if (cache.$base) {
+            return cache.$base.base;
+        }
+        const config = this.chart.config;
+        const scopes = config.getOptionScopes(this.getDataset(), config.datasetScopeKeys(this._type));
+        const values = config.resolveNamedOptions(scopes, [
+            'base'
+        ], ()=>this.getContext(index));
+        if (values.$shared) {
+            cache.$base = values;
+        }
+        return values.base;
+    }
  _calculateBarValuePixels(index) {
-        const { _cachedMeta: { vScale, _stacked, index: datasetIndex }, options: { base: baseValue, minBarLength } } = this;
+        const { _cachedMeta: { vScale, _stacked, index: datasetIndex }, options: { minBarLength } } = this;
+        const baseValue = this._resolveBase(index);
         const actualBase = baseValue || 0;
         const parsed = this.getParsed(index);
         const custom = parsed._custom;
