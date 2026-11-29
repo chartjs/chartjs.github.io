@@ -9019,7 +9019,7 @@ class Legend extends Element {
                 textAlign: text.align
             });
         });
-        restoreTextDirection(this.ctx, opts.textDirection);
+        restoreTextDirection(this.ctx);
     }
  drawTitle() {
         const opts = this.options;
@@ -10249,7 +10249,7 @@ class Tooltip extends Element {
             this.drawTitle(pt, ctx, options);
             this.drawBody(pt, ctx, options);
             this.drawFooter(pt, ctx, options);
-            restoreTextDirection(ctx, options.textDirection);
+            restoreTextDirection(ctx);
             ctx.restore();
         }
     }
