@@ -3109,15 +3109,12 @@ function getAreaCenter(element, area, useFinalPosition) {
     }
     return items;
 }
- function getIndexModeAxis(chart) {
-    return chart.options.indexAxis === 'y' ? 'y' : 'x';
-}
  var Interaction = {
     evaluateInteractionItems,
     modes: {
  index (chart, e, options, useFinalPosition) {
             const position = getRelativePosition(e, chart);
-            const axis = options.axis || getIndexModeAxis(chart);
+            const axis = options.axis || 'x';
             const includeInvisible = options.includeInvisible || false;
             const items = options.intersect ? getIntersectItems(chart, position, axis, useFinalPosition, includeInvisible) : getNearestItems(chart, position, axis, false, useFinalPosition, includeInvisible);
             const elements = [];
