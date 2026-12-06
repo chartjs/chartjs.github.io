@@ -8808,20 +8808,20 @@ class Legend extends Element {
             usePointStyle: labelOpts.usePointStyle,
             pointStyleWidth: labelOpts.pointStyleWidth
         };
-        let width, height;
         ctx.font = font.string;
         if (this.isHorizontal()) {
-            width = this.maxWidth;
-            height = this._fitRows(titleHeight, layout) + 10;
+            const limit = Math.min(this.maxWidth, options.maxWidth || Infinity);
+            this.width = limit;
+            this.height = Math.min(this._fitRows(titleHeight, layout, limit) + 10, options.maxHeight || this.maxHeight);
         } else {
-            height = this.maxHeight;
-            width = Math.max(this._fitCols(titleHeight, layout), this._computeTitleWidth()) + 10;
+            const limit = Math.min(this.maxHeight, options.maxHeight || Infinity);
+            this.height = limit;
+            const width = Math.max(this._fitCols(titleHeight, layout, limit), this._computeTitleWidth()) + 10;
+            this.width = Math.min(width, options.maxWidth || this.maxWidth);
         }
-        this.width = Math.min(width, options.maxWidth || this.maxWidth);
-        this.height = Math.min(height, options.maxHeight || this.maxHeight);
     }
- _fitRows(titleHeight, layout) {
-        const { ctx, maxWidth, legendItems, options: { labels: { padding } } } = this;
+ _fitRows(titleHeight, layout, maxWidth) {
+        const { ctx, legendItems, options: { labels: { padding } } } = this;
         const { font, boxWidth, itemHeight: lineItemHeight } = layout;
         const fontSize = font.size;
         const hitboxes = this.legendHitBoxes = [];
@@ -8867,9 +8867,9 @@ class Legend extends Element {
         }
         return titleHeight + (legendItems.length ? top + rowHeight + padding : 0);
     }
- _fitCols(titleHeight, layout) {
+ _fitCols(titleHeight, layout, maxHeight) {
         const { font, boxWidth, itemHeight: lineItemHeight } = layout;
-        const { ctx, maxHeight, options: { labels: { padding } } } = this;
+        const { ctx, options: { labels: { padding } } } = this;
         const hitboxes = this.legendHitBoxes = [];
         const columnSizes = this.columnSizes = [];
         const heightLimit = maxHeight - titleHeight;
