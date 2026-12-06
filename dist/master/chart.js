@@ -1,5 +1,5 @@
 /*!
- * Chart.js v4.6.2
+ * Chart.js v4.6.3
  * https://www.chartjs.org
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
@@ -5812,7 +5812,7 @@ function needContext(proxy, names) {
     return false;
 }
 
-var version = "4.6.2";
+var version = "4.6.3";
 
 const KNOWN_POSITIONS = [
     'top',
