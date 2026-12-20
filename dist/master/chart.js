@@ -7806,12 +7806,14 @@ var plugin_colors = {
 };
 
 function lttbDecimation(data, start, count, availableWidth, options) {
- const samples = options.samples || availableWidth;
+    const samples = Math.ceil(options.samples || availableWidth);
     if (samples >= count) {
         return data.slice(start, start + count);
     }
     const decimated = [];
-    const bucketWidth = (count - 2) / (samples - 2);
+    const bucketStart = (index)=>start + 1 + Math.floor(index * (count - 2) / (samples - 2));
+    let rangeOffs = bucketStart(0);
+    let avgRangeStart = bucketStart(1);
     let sampledIndex = 0;
     const endIndex = start + count - 1;
     let a = start;
@@ -7821,8 +7823,7 @@ function lttbDecimation(data, start, count, availableWidth, options) {
         let avgX = 0;
         let avgY = 0;
         let j;
-        const avgRangeStart = Math.floor((i + 1) * bucketWidth) + 1 + start;
-        const avgRangeEnd = Math.min(Math.floor((i + 2) * bucketWidth) + 1, count) + start;
+        const avgRangeEnd = Math.min(bucketStart(i + 2), endIndex + 1);
         const avgRangeLength = avgRangeEnd - avgRangeStart;
         for(j = avgRangeStart; j < avgRangeEnd; j++){
             avgX += data[j].x;
@@ -7830,11 +7831,9 @@ function lttbDecimation(data, start, count, availableWidth, options) {
         }
         avgX /= avgRangeLength;
         avgY /= avgRangeLength;
-        const rangeOffs = Math.floor(i * bucketWidth) + 1 + start;
-        const rangeTo = Math.min(Math.floor((i + 1) * bucketWidth) + 1, count) + start;
         const { x: pointAx, y: pointAy } = data[a];
         maxArea = area = -1;
-        for(j = rangeOffs; j < rangeTo; j++){
+        for(j = rangeOffs; j < avgRangeStart; j++){
             area = 0.5 * Math.abs((pointAx - avgX) * (data[j].y - pointAy) - (pointAx - data[j].x) * (avgY - pointAy));
             if (area > maxArea) {
                 maxArea = area;
@@ -7844,6 +7843,8 @@ function lttbDecimation(data, start, count, availableWidth, options) {
         }
         decimated[sampledIndex++] = maxAreaPoint;
         a = nextA;
+        rangeOffs = avgRangeStart;
+        avgRangeStart = avgRangeEnd;
     }
     decimated[sampledIndex++] = data[endIndex];
     return decimated;
