@@ -56,6 +56,7 @@ class Animator {
                     item.tick(date);
                     draw = true;
                 } else {
+                    draw = draw || item._cancelled;
                     items[i] = items[items.length - 1];
                     items.pop();
                 }
@@ -173,6 +174,7 @@ class Animation {
             to
         ]);
         this._active = true;
+        this._cancelled = false;
         this._fn = cfg.fn || interpolators[cfg.type || typeof from];
         this._easing = effects[cfg.easing] || effects.linear;
         this._start = Math.floor(Date.now() + (cfg.delay || 0));
@@ -214,6 +216,7 @@ class Animation {
         if (this._active) {
             this.tick(Date.now());
             this._active = false;
+            this._cancelled = true;
             this._notify(false);
         }
     }
@@ -613,6 +616,16 @@ const createStack = (canStack, meta, chart)=>canStack && !meta.hidden && meta._s
         keys: getSortedDatasetIndices(chart, true),
         values: null
     };
+function cancelAnimations(target) {
+    const animations = target.$animations;
+    if (animations) {
+        Object.keys(animations).forEach((key)=>{
+            if (!animations[key]._loop) {
+                animations[key].cancel();
+            }
+        });
+    }
+}
 class DatasetController {
  static defaults = {};
  static datasetElementType = null;
@@ -1079,7 +1092,13 @@ class DatasetController {
         }
     }
  updateSharedOptions(sharedOptions, mode, newOptions) {
-        if (sharedOptions && !isDirectUpdateMode(mode)) {
+        if (!sharedOptions) {
+            return;
+        }
+        if (mode === 'none') {
+            cancelAnimations(sharedOptions);
+            Object.assign(sharedOptions, newOptions);
+        } else if (mode !== 'reset') {
             this._resolveAnimations(undefined, mode).update(sharedOptions, newOptions);
         }
     }
