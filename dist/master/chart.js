@@ -299,8 +299,10 @@ class Animations {
         }
         const animations = this._createAnimations(options, newOptions);
         if (newOptions.$shared) {
-            awaitAll(target.options.$animations, newOptions).then(()=>{
-                target.options = newOptions;
+            awaitAll(options.$animations, newOptions).then(()=>{
+                if (target.options === options) {
+                    target.options = newOptions;
+                }
             }, ()=>{
             });
         }
