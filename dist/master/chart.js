@@ -5971,11 +5971,11 @@ class Chart {
         this.$context = undefined;
         this._doResize = debounce((mode)=>this.update(mode), options.resizeDelay || 0);
         this._dataChanges = [];
-        instances[this.id] = this;
         if (!context || !canvas) {
             console.error("Failed to create chart: can't acquire context from the given item");
             return;
         }
+        instances[this.id] = this;
         animator.listen(this, 'complete', onAnimationsComplete);
         animator.listen(this, 'progress', onAnimationProgress);
         this._initialize();
