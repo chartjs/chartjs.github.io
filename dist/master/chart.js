@@ -6570,7 +6570,7 @@ class Chart {
         let i, ilen;
         this.stop();
         animator.remove(this);
-        for(i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
+        for(i = 0, ilen = this._metasets.length; i < ilen; ++i){
             this._destroyDatasetMeta(i);
         }
     }
