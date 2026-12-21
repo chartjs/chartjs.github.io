@@ -7754,11 +7754,11 @@ function colorizeDefaultDataset(dataset, i) {
     return ++i;
 }
 function colorizeDoughnutDataset(dataset, i) {
-    dataset.backgroundColor = dataset.data.map(()=>getBorderColor(i++));
+    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBorderColor(i++));
     return i;
 }
 function colorizePolarAreaDataset(dataset, i) {
-    dataset.backgroundColor = dataset.data.map(()=>getBackgroundColor(i++));
+    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBackgroundColor(i++));
     return i;
 }
 function getColorizer(chart) {
