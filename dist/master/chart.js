@@ -944,6 +944,9 @@ class DatasetController {
     }
  _update(mode) {
         const meta = this._cachedMeta;
+        if (mode === 'none' && animator.has(this.chart)) {
+            meta.data.forEach(cancelAnimations);
+        }
         this.update(mode || 'default');
         meta._clip = toClip(valueOrDefault(this.options.clip, defaultClip(meta.xScale, meta.yScale, this.getMaxOverflow())));
     }
