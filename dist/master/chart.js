@@ -2912,15 +2912,17 @@ function getAreaCenter(element, area, useFinalPosition) {
  function getNearestRadialItems(chart, position, axis, useFinalPosition) {
     let items = [];
     function evaluationFunc(element, datasetIndex, index) {
-        const { startAngle, endAngle } = element.getProps([
+        const { startAngle, endAngle, circumference } = element.getProps([
             'startAngle',
-            'endAngle'
+            'endAngle',
+            'circumference'
         ], useFinalPosition);
         const { angle } = getAngleFromPoint(element, {
             x: position.x,
             y: position.y
         });
-        if (_angleBetween(angle, startAngle, endAngle)) {
+        const fullCircle = valueOrDefault(circumference, endAngle - startAngle) >= TAU;
+        if (fullCircle || _angleBetween(angle, startAngle, endAngle)) {
             items.push({
                 element,
                 datasetIndex,
