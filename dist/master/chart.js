@@ -8262,6 +8262,9 @@ function _buildStackLine(source) {
     const segments = line.segments;
     const sourcePoints = line.points;
     const linesBelow = getLinesBelow(scale, index);
+    const steppedLines = linesBelow.filter((below)=>below.options.stepped);
+    const aligned = steppedLines.length && steppedLines.every((below)=>below.points.length === sourcePoints.length && below.points.every((point, i)=>point.x === sourcePoints[i].x && !(below.options.spanGaps && point.skip)));
+    const owners = aligned ? new Map() : null;
     linesBelow.push(_createBoundaryLine({
         x: null,
         y: scale.bottom
@@ -8269,13 +8272,44 @@ function _buildStackLine(source) {
     for(let i = 0; i < segments.length; i++){
         const segment = segments[i];
         for(let j = segment.start; j <= segment.end; j++){
-            addPointsBelow(points, sourcePoints[j], linesBelow);
+            addPointsBelow(points, sourcePoints[j], linesBelow, owners);
         }
     }
     return new LineElement({
-        points,
+        points: owners ? addSteps(points, owners) : points,
         options: {}
     });
+}
+function addSteps(points, owners) {
+    const result = [];
+    let previous;
+    for (const point of points){
+        const line = previous && owners.get(point);
+        const stepped = line && line === owners.get(previous) && line.options.stepped;
+        if (stepped === 'middle') {
+            const x = (previous.x + point.x) / 2;
+            result.push({
+                x,
+                y: previous.y
+            }, {
+                x,
+                y: point.y
+            });
+        } else if (stepped === 'after') {
+            result.push({
+                x: previous.x,
+                y: point.y
+            });
+        } else if (stepped) {
+            result.push({
+                x: point.x,
+                y: previous.y
+            });
+        }
+        result.push(point);
+        previous = point;
+    }
+    return result;
 }
  function getLinesBelow(scale, index) {
     const below = [];
@@ -8291,13 +8325,16 @@ function _buildStackLine(source) {
     }
     return below;
 }
- function addPointsBelow(points, sourcePoint, linesBelow) {
+ function addPointsBelow(points, sourcePoint, linesBelow, owners) {
     const postponed = [];
     for(let j = 0; j < linesBelow.length; j++){
         const line = linesBelow[j];
         const { first, last, point } = findPoint(line, sourcePoint, 'x');
         if (!point || first && last) {
             continue;
+        }
+        if (owners) {
+            owners.set(point, line);
         }
         if (first) {
             postponed.unshift(point);
