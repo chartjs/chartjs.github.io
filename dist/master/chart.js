@@ -12139,7 +12139,7 @@ class TimeSeriesScale extends TimeScale {
         const table = this._table = this.buildLookupTable(timestamps);
         this._minPos = interpolate(table, this.min);
         this._tableRange = interpolate(table, this.max) - this._minPos;
-        super.initOffsets(timestamps);
+        super.initOffsets(timestamps.filter((t)=>t !== null));
     }
  buildLookupTable(timestamps) {
         const { min, max } = this;
@@ -12205,7 +12205,7 @@ class TimeSeriesScale extends TimeScale {
         return timestamps;
     }
  getDecimalForValue(value) {
-        return (interpolate(this._table, value) - this._minPos) / this._tableRange;
+        return value === null ? NaN : (interpolate(this._table, value) - this._minPos) / this._tableRange;
     }
  getValueForPixel(pixel) {
         const offsets = this._offsets;
