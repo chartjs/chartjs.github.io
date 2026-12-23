@@ -1809,6 +1809,10 @@ class BarController extends DatasetController {
             const stackIndex = this._getStackIndex(this.index, this._cachedMeta.stack, skipNull ? index : undefined) + axisNumber;
             center = range.start + range.chunk * stackIndex + range.chunk / 2;
             size = Math.min(maxBarThickness, range.chunk * range.ratio);
+        } else if (options.barThickness === 'flex') {
+            const range = computeFlexCategoryTraits(index, ruler, options, 1);
+            center = range.start + range.chunk / 2;
+            size = Math.min(maxBarThickness, range.chunk * range.ratio);
         } else {
             center = scale.getPixelForValue(this.getParsed(index)[scale.axis], index);
             size = Math.min(maxBarThickness, ruler.min * ruler.ratio);
