@@ -2209,10 +2209,10 @@ class DoughnutController extends DatasetController {
     getLabelAndValue(index) {
         const meta = this._cachedMeta;
         const chart = this.chart;
-        const labels = chart.data.labels || [];
+        const label = (chart.data.labels || [])[index];
         const value = formatNumber(meta._parsed[index], chart.options.locale);
         return {
-            label: labels[index] || '',
+            label: label === 0 ? '0' : label || '',
             value
         };
     }
@@ -2459,10 +2459,10 @@ class PolarAreaController extends DatasetController {
     getLabelAndValue(index) {
         const meta = this._cachedMeta;
         const chart = this.chart;
-        const labels = chart.data.labels || [];
+        const label = (chart.data.labels || [])[index];
         const value = formatNumber(meta._parsed[index].r, chart.options.locale);
         return {
-            label: labels[index] || '',
+            label: label === 0 ? '0' : label || '',
             value
         };
     }
@@ -2602,9 +2602,10 @@ class RadarController extends DatasetController {
     };
     getLabelAndValue(index) {
         const vScale = this._cachedMeta.vScale;
+        const label = vScale.getLabels()[index];
         const parsed = this.getParsed(index);
         return {
-            label: vScale.getLabels()[index],
+            label: label === 0 ? '0' : label,
             value: '' + vScale.getLabelForValue(parsed[vScale.axis])
         };
     }
