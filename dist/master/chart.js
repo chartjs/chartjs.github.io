@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, ba as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -7798,6 +7798,66 @@ function containsColorsDefinition(descriptor) {
 function containsDefaultColorsDefenitions() {
     return defaults.borderColor !== 'rgba(0,0,0,0.1)' || defaults.backgroundColor !== 'rgba(0,0,0,0.1)';
 }
+function getBuiltIn(component, key) {
+    for(let item = component; item; item = Object.getPrototypeOf(item)){
+        const value = resolveObjectKey(item, key);
+        if (value !== undefined) {
+            return value;
+        }
+    }
+}
+function isSameColor(a, b) {
+    return a === b || isArray(a) && isArray(b) && a.join() === b.join();
+}
+function getSetColors(path, values = {}) {
+    const colors = {
+        backgroundColor: values.backgroundColor,
+        borderColor: values.borderColor
+    };
+    for (const route of getRoutes(path)){
+        colors[route.name] = route.local();
+    }
+    return colors;
+}
+function containsUserColors(scope, component, statics, path, names) {
+    return names.some((name)=>{
+        const key = path ? `${path}.${name}` : name;
+        const color = resolveObjectKey(scope, key);
+        return color && !isSameColor(color, getBuiltIn(component, `${statics}.${key}`));
+    });
+}
+function containsUserDefaultsColors(chart) {
+    const { type: chartType } = chart.config;
+    const chartController = registry.controllers.get(chartType);
+    const checked = new Set();
+    return chart.data.datasets.some((_, i)=>{
+        const { type, controller } = chart.getDatasetMeta(i);
+        const { datasetElementType, dataElementType } = controller || {};
+        const controllerClass = controller && controller.constructor;
+        const isArcChart = controller instanceof DoughnutController || controller instanceof PolarAreaController;
+        const names = isArcChart ? [
+            'backgroundColor'
+        ] : [
+            'backgroundColor',
+            'borderColor'
+        ];
+        return [
+            datasetElementType,
+            dataElementType
+        ].some((element)=>{
+            if (!element || checked.has(`${type}-${element.id}`)) {
+                return false;
+            }
+            checked.add(`${type}-${element.id}`);
+            const elementKey = `elements.${element.id}`;
+            const [keys] = chart.config.datasetElementScopeKeys(type, element.id);
+            const datasetColors = getSetColors(`datasets.${type}`, defaults.datasets[type]);
+            const elementColors = getSetColors(elementKey, defaults.elements[element.id]);
+            const elementNames = names.filter((name)=>elementColors[name] !== defaults[name]);
+            return containsUserColors(datasetColors, controllerClass, 'defaults', '', names) || containsUserColors(defaults.datasets[type], controllerClass, 'defaults', elementKey, names) || keys.some((path)=>containsUserColors(overrides[chartType], chartController, 'overrides', path, names)) || containsUserColors(elementColors, element, 'defaults', '', elementNames);
+        });
+    });
+}
 var plugin_colors = {
     id: 'colors',
     defaults: {
@@ -7811,7 +7871,7 @@ var plugin_colors = {
         const { data: { datasets }, options: chartOptions } = chart.config;
         const { elements } = chartOptions;
         const containsColorDefenition = containsColorsDefinitions(datasets) || containsColorsDefinition(chartOptions) || elements && containsColorsDefinitions(elements) || containsDefaultColorsDefenitions();
-        if (!options.forceOverride && containsColorDefenition) {
+        if (!options.forceOverride && (containsColorDefenition || containsUserDefaultsColors(chart))) {
             return;
         }
         const colorizer = getColorizer(chart);
