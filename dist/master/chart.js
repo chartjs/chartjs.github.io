@@ -3947,12 +3947,9 @@ function createTickContext(parent, index, tick) {
         type: 'tick'
     });
 }
-function titleAlign(align, position, reverse) {
-     let ret = _toLeftRightCenter(align);
-    if (reverse && position !== 'right' || !reverse && position === 'right') {
-        ret = reverseAlign(ret);
-    }
-    return ret;
+function titleAlign(align, rotation) {
+    const textAlign = _toLeftRightCenter(align);
+    return rotation > 0 ? reverseAlign(textAlign) : textAlign;
 }
 function titleArgs(scale, offset, position, align) {
     const { top, left, bottom, right, chart } = scale;
@@ -5046,7 +5043,7 @@ class Scale extends Element {
         }
     }
  drawTitle() {
-        const { ctx, options: { position, title, reverse } } = this;
+        const { ctx, options: { position, title } } = this;
         if (!title.display) {
             return;
         }
@@ -5067,7 +5064,7 @@ class Scale extends Element {
             color: title.color,
             maxWidth,
             rotation,
-            textAlign: titleAlign(align, position, reverse),
+            textAlign: titleAlign(align, rotation),
             textBaseline: 'middle',
             translation: [
                 titleX,
@@ -11819,6 +11816,27 @@ const INTERVALS = {
     }
     return setMajorTicks(scale, ticks, map, majorUnit);
 }
+ function padRange(min, max, minDefined, maxDefined) {
+    if (min === max && minDefined === maxDefined) {
+        return {
+            min: min - 1,
+            max: max + 1
+        };
+    }
+    if (min >= max && minDefined !== maxDefined) {
+        return minDefined ? {
+            min,
+            max: min + 1
+        } : {
+            min: max - 1,
+            max
+        };
+    }
+    return {
+        min,
+        max
+    };
+}
 class TimeScale extends Scale {
     static id = 'time';
  static defaults = {
@@ -11852,6 +11870,7 @@ class TimeScale extends Scale {
         this._offsets = {};
         this._normalized = false;
         this._parseOpts = undefined;
+         this._paddedValue = undefined;
     }
     init(scaleOpts, opts = {}) {
         const time = scaleOpts.time || (scaleOpts.time = {});
@@ -11903,6 +11922,7 @@ class TimeScale extends Scale {
         max = isNumberFinite(max) && !isNaN(max) ? max : +adapter.endOf(Date.now(), unit) + 1;
         this.min = Math.min(min, max - 1);
         this.max = Math.max(min + 1, max);
+        this._paddedValue = min === max ? min : undefined;
     }
  _getLabelBounds() {
         const arr = this.getLabelTimestamps();
@@ -11922,12 +11942,12 @@ class TimeScale extends Scale {
         const timeOpts = options.time;
         const tickOpts = options.ticks;
         const timestamps = tickOpts.source === 'labels' ? this.getLabelTimestamps() : this._generate();
+        let { min, max } = this;
         if (options.bounds === 'ticks' && timestamps.length) {
-            this.min = this._userMin || timestamps[0];
-            this.max = this._userMax || timestamps[timestamps.length - 1];
+            min = this._userMin || timestamps[0];
+            max = this._userMax || timestamps[timestamps.length - 1];
+            Object.assign(this, padRange(min, max, !!this._userMin, !!this._userMax));
         }
-        const min = this.min;
-        const max = this.max;
         const ticks = _filterBetween(timestamps, min, max);
         this._unit = timeOpts.unit || (tickOpts.autoSkip ? determineUnitForAutoTicks(timeOpts.minUnit, this.min, this.max, this._getLabelCapacity(min)) : determineUnitForFormatting(this, ticks.length, timeOpts.minUnit, this.min, this.max));
         this._majorUnit = !tickOpts.major.enabled || this._unit === 'year' ? undefined : determineMajorUnit(this._unit);
@@ -12183,13 +12203,14 @@ class TimeSeriesScale extends TimeScale {
         return table;
     }
  _generate() {
-        const min = this.min;
-        const max = this.max;
-        let timestamps = super.getDataTimestamps();
-        if (!timestamps.includes(min) || !timestamps.length) {
+        const value = this._paddedValue;
+        const min = this.min === value - 1 ? value : this.min;
+        const max = this.max === value + 1 ? value : this.max;
+        const timestamps = super.getDataTimestamps();
+        if (!timestamps.includes(min)) {
             timestamps.splice(0, 0, min);
         }
-        if (!timestamps.includes(max) || timestamps.length === 1) {
+        if (!timestamps.includes(max)) {
             timestamps.push(max);
         }
         return timestamps.sort((a, b)=>a - b);
