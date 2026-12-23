@@ -112,7 +112,7 @@ class Animator {
             return;
         }
         anims.running = true;
-        anims.start = Date.now();
+        anims.start = anims.items.reduce((acc, cur)=>cur._active ? Math.min(acc, cur._start) : acc, Date.now());
         anims.duration = anims.items.reduce((acc, cur)=>Math.max(acc, cur._duration), 0);
         this._refresh();
     }
@@ -160,7 +160,7 @@ const interpolators = {
     }
 };
 class Animation {
-    constructor(cfg, target, prop, to){
+    constructor(cfg, target, prop, to, date = Date.now()){
         const currentValue = target[prop];
         to = resolve([
             cfg.to,
@@ -177,7 +177,7 @@ class Animation {
         this._cancelled = false;
         this._fn = cfg.fn || interpolators[cfg.type || typeof from];
         this._easing = effects[cfg.easing] || effects.linear;
-        this._start = Math.floor(Date.now() + (cfg.delay || 0));
+        this._start = Math.floor(date + (cfg.delay || 0));
         this._duration = this._total = Math.floor(cfg.duration);
         this._loop = !!cfg.loop;
         this._target = target;
@@ -313,7 +313,7 @@ class Animations {
         const animations = [];
         const running = target.$animations || (target.$animations = {});
         const props = Object.keys(values);
-        const date = Date.now();
+        const date = this._chart._animationDate || Date.now();
         let i;
         for(i = props.length - 1; i >= 0; --i){
             const prop = props[i];
@@ -339,7 +339,7 @@ class Animations {
                 target[prop] = value;
                 continue;
             }
-            running[prop] = animation = new Animation(cfg, target, prop, value);
+            running[prop] = animation = new Animation(cfg, target, prop, value, date);
             animations.push(animation);
         }
         return animations;
@@ -5970,6 +5970,7 @@ class Chart {
         this._plugins = new PluginService();
         this.$proxies = {};
         this._hiddenIndices = {};
+         this._animationDate = undefined;
         this.attached = false;
         this._animationsDisabled = undefined;
         this.$context = undefined;
@@ -6372,10 +6373,15 @@ class Chart {
         for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
             this.getDatasetMeta(i).controller.configure();
         }
-        for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
-            this._updateDataset(i, isFunction(mode) ? mode({
-                datasetIndex: i
-            }) : mode);
+        this._animationDate = Date.now();
+        try {
+            for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
+                this._updateDataset(i, isFunction(mode) ? mode({
+                    datasetIndex: i
+                }) : mode);
+            }
+        } finally{
+            this._animationDate = undefined;
         }
         this.notifyPlugins('afterDatasetsUpdate', {
             mode
