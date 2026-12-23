@@ -10885,6 +10885,14 @@ function isWholeStepCount(lo, hi, step) {
     }
     niceMin = Math.round(niceMin * factor) / factor;
     niceMax = Math.round(niceMax * factor) / factor;
+    let lastValue = maxDefined ? max : Number.POSITIVE_INFINITY;
+    if (bounds === 'data' && niceMax - rmax > Math.max(spacing * 1e-9, Math.abs(rmax) * 1e-14)) {
+        const roundedDown = Math.floor(rmax * factor) / factor;
+        if (roundedDown > niceMin) {
+            niceMax = roundedDown;
+            lastValue = roundedDown;
+        }
+    }
     let j = 0;
     if (minDefined) {
         if (includeBounds && niceMin !== min) {
@@ -10903,7 +10911,7 @@ function isWholeStepCount(lo, hi, step) {
     }
     for(; j < numSpaces; ++j){
         const tickValue = Math.round((niceMin + j * spacing) * factor) / factor;
-        if (maxDefined && tickValue > max) {
+        if (tickValue > lastValue) {
             break;
         }
         ticks.push({
