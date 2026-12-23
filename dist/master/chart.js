@@ -8352,10 +8352,11 @@ function addSteps(points, owners) {
     points.push(...postponed);
 }
  function findPoint(line, sourcePoint, property) {
-    const point = line.interpolate(sourcePoint, property);
-    if (!point) {
+    const interpolated = line.interpolate(sourcePoint, property);
+    if (!interpolated) {
         return {};
     }
+    const point = isArray(interpolated) ? interpolated[0] : interpolated;
     const pointValue = point[property];
     const segments = line.segments;
     const linePoints = line.points;
@@ -8671,7 +8672,8 @@ function clipBounds(ctx, scale, clip, bounds) {
     }
 }
 function interpolatedLineTo(ctx, target, point, property) {
-    const interpolatedPoint = target.interpolate(point, property);
+    const interpolated = target.interpolate(point, property);
+    const interpolatedPoint = isArray(interpolated) ? interpolated[0] : interpolated;
     if (interpolatedPoint) {
         ctx.lineTo(interpolatedPoint.x, interpolatedPoint.y);
     }
