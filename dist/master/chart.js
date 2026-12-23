@@ -651,6 +651,7 @@ class DatasetController {
         this._sharedOptions = undefined;
         this._drawStart = undefined;
         this._drawCount = undefined;
+        this._drawHidden = false;
         this.enableOptionSharing = false;
         this.supportsDecimation = false;
         this.$context = undefined;
@@ -972,7 +973,7 @@ class DatasetController {
         }
         for(i = start; i < start + count; ++i){
             const element = elements[i];
-            if (element.hidden) {
+            if (element.hidden && !this._drawHidden) {
                 continue;
             }
             if (element.active && drawActiveElementsOnTop) {
@@ -2071,6 +2072,7 @@ class DoughnutController extends DatasetController {
     constructor(chart, datasetIndex){
         super(chart, datasetIndex);
         this.enableOptionSharing = true;
+        this._drawHidden = true;
         this.innerRadius = undefined;
         this.outerRadius = undefined;
         this.offsetX = undefined;
