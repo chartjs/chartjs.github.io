@@ -1,10 +1,10 @@
 /*!
- * Chart.js v4.6.3
+ * Chart.js v4.6.4
  * https://www.chartjs.org
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, ba as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -56,6 +56,7 @@ class Animator {
                     item.tick(date);
                     draw = true;
                 } else {
+                    draw = draw || item._cancelled;
                     items[i] = items[items.length - 1];
                     items.pop();
                 }
@@ -111,7 +112,7 @@ class Animator {
             return;
         }
         anims.running = true;
-        anims.start = Date.now();
+        anims.start = anims.items.reduce((acc, cur)=>cur._active ? Math.min(acc, cur._start) : acc, Date.now());
         anims.duration = anims.items.reduce((acc, cur)=>Math.max(acc, cur._duration), 0);
         this._refresh();
     }
@@ -159,7 +160,7 @@ const interpolators = {
     }
 };
 class Animation {
-    constructor(cfg, target, prop, to){
+    constructor(cfg, target, prop, to, date = Date.now()){
         const currentValue = target[prop];
         to = resolve([
             cfg.to,
@@ -173,9 +174,10 @@ class Animation {
             to
         ]);
         this._active = true;
+        this._cancelled = false;
         this._fn = cfg.fn || interpolators[cfg.type || typeof from];
         this._easing = effects[cfg.easing] || effects.linear;
-        this._start = Math.floor(Date.now() + (cfg.delay || 0));
+        this._start = Math.floor(date + (cfg.delay || 0));
         this._duration = this._total = Math.floor(cfg.duration);
         this._loop = !!cfg.loop;
         this._target = target;
@@ -214,6 +216,7 @@ class Animation {
         if (this._active) {
             this.tick(Date.now());
             this._active = false;
+            this._cancelled = true;
             this._notify(false);
         }
     }
@@ -296,8 +299,10 @@ class Animations {
         }
         const animations = this._createAnimations(options, newOptions);
         if (newOptions.$shared) {
-            awaitAll(target.options.$animations, newOptions).then(()=>{
-                target.options = newOptions;
+            awaitAll(options.$animations, newOptions).then(()=>{
+                if (target.options === options) {
+                    target.options = newOptions;
+                }
             }, ()=>{
             });
         }
@@ -308,7 +313,7 @@ class Animations {
         const animations = [];
         const running = target.$animations || (target.$animations = {});
         const props = Object.keys(values);
-        const date = Date.now();
+        const date = this._chart._animationDate || Date.now();
         let i;
         for(i = props.length - 1; i >= 0; --i){
             const prop = props[i];
@@ -334,7 +339,7 @@ class Animations {
                 target[prop] = value;
                 continue;
             }
-            running[prop] = animation = new Animation(cfg, target, prop, value);
+            running[prop] = animation = new Animation(cfg, target, prop, value, date);
             animations.push(animation);
         }
         return animations;
@@ -525,8 +530,9 @@ function getOrCreateStack(stacks, stackKey, indexValue) {
     const subStack = stacks[stackKey] || (stacks[stackKey] = {});
     return subStack[indexValue] || (subStack[indexValue] = {});
 }
-function getLastIndexInStack(stack, vScale, positive, type) {
-    for (const meta of vScale.getMatchingVisibleMetas(type).reverse()){
+function getLastIndexInStack(stack, metas, positive) {
+    for(let i = metas.length - 1; i >= 0; --i){
+        const meta = metas[i];
         const value = stack[meta.index];
         if (positive && value > 0 || !positive && value < 0) {
             return meta.index;
@@ -535,12 +541,16 @@ function getLastIndexInStack(stack, vScale, positive, type) {
     return null;
 }
 function updateStacks(controller, parsed) {
+    if (!parsed.length) {
+        return;
+    }
     const { chart, _cachedMeta: meta } = controller;
     const stacks = chart._stacks || (chart._stacks = {});
     const { iScale, vScale, index: datasetIndex } = meta;
     const iAxis = iScale.axis;
     const vAxis = vScale.axis;
     const key = getStackKey(iScale, vScale, meta);
+    const visibleMetas = vScale.getMatchingVisibleMetas(meta.type);
     const ilen = parsed.length;
     let stack;
     for(let i = 0; i < ilen; ++i){
@@ -549,8 +559,8 @@ function updateStacks(controller, parsed) {
         const itemStacks = item._stacks || (item._stacks = {});
         stack = itemStacks[vAxis] = getOrCreateStack(stacks, key, index);
         stack[datasetIndex] = value;
-        stack._top = getLastIndexInStack(stack, vScale, true, meta.type);
-        stack._bottom = getLastIndexInStack(stack, vScale, false, meta.type);
+        stack._top = getLastIndexInStack(stack, visibleMetas, true);
+        stack._bottom = getLastIndexInStack(stack, visibleMetas, false);
         const visualValues = stack._visualValues || (stack._visualValues = {});
         visualValues[datasetIndex] = value;
     }
@@ -613,6 +623,16 @@ const createStack = (canStack, meta, chart)=>canStack && !meta.hidden && meta._s
         keys: getSortedDatasetIndices(chart, true),
         values: null
     };
+function cancelAnimations(target) {
+    const animations = target.$animations;
+    if (animations) {
+        Object.keys(animations).forEach((key)=>{
+            if (!animations[key]._loop) {
+                animations[key].cancel();
+            }
+        });
+    }
+}
 class DatasetController {
  static defaults = {};
  static datasetElementType = null;
@@ -631,6 +651,7 @@ class DatasetController {
         this._sharedOptions = undefined;
         this._drawStart = undefined;
         this._drawCount = undefined;
+        this._drawHidden = false;
         this.enableOptionSharing = false;
         this.supportsDecimation = false;
         this.$context = undefined;
@@ -929,6 +950,9 @@ class DatasetController {
     }
  _update(mode) {
         const meta = this._cachedMeta;
+        if (mode === 'none' && animator.has(this.chart)) {
+            meta.data.forEach(cancelAnimations);
+        }
         this.update(mode || 'default');
         meta._clip = toClip(valueOrDefault(this.options.clip, defaultClip(meta.xScale, meta.yScale, this.getMaxOverflow())));
     }
@@ -949,7 +973,7 @@ class DatasetController {
         }
         for(i = start; i < start + count; ++i){
             const element = elements[i];
-            if (element.hidden) {
+            if (element.hidden && !this._drawHidden) {
                 continue;
             }
             if (element.active && drawActiveElementsOnTop) {
@@ -1079,7 +1103,13 @@ class DatasetController {
         }
     }
  updateSharedOptions(sharedOptions, mode, newOptions) {
-        if (sharedOptions && !isDirectUpdateMode(mode)) {
+        if (!sharedOptions) {
+            return;
+        }
+        if (mode === 'none') {
+            cancelAnimations(sharedOptions);
+            Object.assign(sharedOptions, newOptions);
+        } else if (mode !== 'reset') {
             this._resolveAnimations(undefined, mode).update(sharedOptions, newOptions);
         }
     }
@@ -1780,6 +1810,10 @@ class BarController extends DatasetController {
             const stackIndex = this._getStackIndex(this.index, this._cachedMeta.stack, skipNull ? index : undefined) + axisNumber;
             center = range.start + range.chunk * stackIndex + range.chunk / 2;
             size = Math.min(maxBarThickness, range.chunk * range.ratio);
+        } else if (options.barThickness === 'flex') {
+            const range = computeFlexCategoryTraits(index, ruler, options, 1);
+            center = range.start + range.chunk / 2;
+            size = Math.min(maxBarThickness, range.chunk * range.ratio);
         } else {
             center = scale.getPixelForValue(this.getParsed(index)[scale.axis], index);
             size = Math.min(maxBarThickness, ruler.min * ruler.ratio);
@@ -2038,6 +2072,7 @@ class DoughnutController extends DatasetController {
     constructor(chart, datasetIndex){
         super(chart, datasetIndex);
         this.enableOptionSharing = true;
+        this._drawHidden = true;
         this.innerRadius = undefined;
         this.outerRadius = undefined;
         this.offsetX = undefined;
@@ -2176,10 +2211,10 @@ class DoughnutController extends DatasetController {
     getLabelAndValue(index) {
         const meta = this._cachedMeta;
         const chart = this.chart;
-        const labels = chart.data.labels || [];
+        const label = (chart.data.labels || [])[index];
         const value = formatNumber(meta._parsed[index], chart.options.locale);
         return {
-            label: labels[index] || '',
+            label: label === 0 ? '0' : label || '',
             value
         };
     }
@@ -2426,10 +2461,10 @@ class PolarAreaController extends DatasetController {
     getLabelAndValue(index) {
         const meta = this._cachedMeta;
         const chart = this.chart;
-        const labels = chart.data.labels || [];
+        const label = (chart.data.labels || [])[index];
         const value = formatNumber(meta._parsed[index].r, chart.options.locale);
         return {
-            label: labels[index] || '',
+            label: label === 0 ? '0' : label || '',
             value
         };
     }
@@ -2569,9 +2604,10 @@ class RadarController extends DatasetController {
     };
     getLabelAndValue(index) {
         const vScale = this._cachedMeta.vScale;
+        const label = vScale.getLabels()[index];
         const parsed = this.getParsed(index);
         return {
-            label: vScale.getLabels()[index],
+            label: label === 0 ? '0' : label,
             value: '' + vScale.getLabelForValue(parsed[vScale.axis])
         };
     }
@@ -2891,15 +2927,17 @@ function getAreaCenter(element, area, useFinalPosition) {
  function getNearestRadialItems(chart, position, axis, useFinalPosition) {
     let items = [];
     function evaluationFunc(element, datasetIndex, index) {
-        const { startAngle, endAngle } = element.getProps([
+        const { startAngle, endAngle, circumference } = element.getProps([
             'startAngle',
-            'endAngle'
+            'endAngle',
+            'circumference'
         ], useFinalPosition);
         const { angle } = getAngleFromPoint(element, {
             x: position.x,
             y: position.y
         });
-        if (_angleBetween(angle, startAngle, endAngle)) {
+        const fullCircle = valueOrDefault(circumference, endAngle - startAngle) >= TAU;
+        if (fullCircle || _angleBetween(angle, startAngle, endAngle)) {
             items.push({
                 element,
                 datasetIndex,
@@ -3911,12 +3949,9 @@ function createTickContext(parent, index, tick) {
         type: 'tick'
     });
 }
-function titleAlign(align, position, reverse) {
-     let ret = _toLeftRightCenter(align);
-    if (reverse && position !== 'right' || !reverse && position === 'right') {
-        ret = reverseAlign(ret);
-    }
-    return ret;
+function titleAlign(align, rotation) {
+    const textAlign = _toLeftRightCenter(align);
+    return rotation > 0 ? reverseAlign(textAlign) : textAlign;
 }
 function titleArgs(scale, offset, position, align) {
     const { top, left, bottom, right, chart } = scale;
@@ -5010,7 +5045,7 @@ class Scale extends Element {
         }
     }
  drawTitle() {
-        const { ctx, options: { position, title, reverse } } = this;
+        const { ctx, options: { position, title } } = this;
         if (!title.display) {
             return;
         }
@@ -5031,7 +5066,7 @@ class Scale extends Element {
             color: title.color,
             maxWidth,
             rotation,
-            textAlign: titleAlign(align, position, reverse),
+            textAlign: titleAlign(align, rotation),
             textBaseline: 'middle',
             translation: [
                 titleX,
@@ -5812,7 +5847,7 @@ function needContext(proxy, names) {
     return false;
 }
 
-var version = "4.6.3";
+var version = "4.6.4";
 
 const KNOWN_POSITIONS = [
     'top',
@@ -5935,16 +5970,17 @@ class Chart {
         this._plugins = new PluginService();
         this.$proxies = {};
         this._hiddenIndices = {};
+         this._animationDate = undefined;
         this.attached = false;
         this._animationsDisabled = undefined;
         this.$context = undefined;
         this._doResize = debounce((mode)=>this.update(mode), options.resizeDelay || 0);
         this._dataChanges = [];
-        instances[this.id] = this;
         if (!context || !canvas) {
             console.error("Failed to create chart: can't acquire context from the given item");
             return;
         }
+        instances[this.id] = this;
         animator.listen(this, 'complete', onAnimationsComplete);
         animator.listen(this, 'progress', onAnimationProgress);
         this._initialize();
@@ -6337,10 +6373,15 @@ class Chart {
         for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
             this.getDatasetMeta(i).controller.configure();
         }
-        for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
-            this._updateDataset(i, isFunction(mode) ? mode({
-                datasetIndex: i
-            }) : mode);
+        this._animationDate = Date.now();
+        try {
+            for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
+                this._updateDataset(i, isFunction(mode) ? mode({
+                    datasetIndex: i
+                }) : mode);
+            }
+        } finally{
+            this._animationDate = undefined;
         }
         this.notifyPlugins('afterDatasetsUpdate', {
             mode
@@ -6547,7 +6588,7 @@ class Chart {
         let i, ilen;
         this.stop();
         animator.remove(this);
-        for(i = 0, ilen = this.data.datasets.length; i < ilen; ++i){
+        for(i = 0, ilen = this._metasets.length; i < ilen; ++i){
             this._destroyDatasetMeta(i);
         }
     }
@@ -7728,11 +7769,11 @@ function colorizeDefaultDataset(dataset, i) {
     return ++i;
 }
 function colorizeDoughnutDataset(dataset, i) {
-    dataset.backgroundColor = dataset.data.map(()=>getBorderColor(i++));
+    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBorderColor(i++));
     return i;
 }
 function colorizePolarAreaDataset(dataset, i) {
-    dataset.backgroundColor = dataset.data.map(()=>getBackgroundColor(i++));
+    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBackgroundColor(i++));
     return i;
 }
 function getColorizer(chart) {
@@ -7763,6 +7804,66 @@ function containsColorsDefinition(descriptor) {
 function containsDefaultColorsDefenitions() {
     return defaults.borderColor !== 'rgba(0,0,0,0.1)' || defaults.backgroundColor !== 'rgba(0,0,0,0.1)';
 }
+function getBuiltIn(component, key) {
+    for(let item = component; item; item = Object.getPrototypeOf(item)){
+        const value = resolveObjectKey(item, key);
+        if (value !== undefined) {
+            return value;
+        }
+    }
+}
+function isSameColor(a, b) {
+    return a === b || isArray(a) && isArray(b) && a.join() === b.join();
+}
+function getSetColors(path, values = {}) {
+    const colors = {
+        backgroundColor: values.backgroundColor,
+        borderColor: values.borderColor
+    };
+    for (const route of getRoutes(path)){
+        colors[route.name] = route.local();
+    }
+    return colors;
+}
+function containsUserColors(scope, component, statics, path, names) {
+    return names.some((name)=>{
+        const key = path ? `${path}.${name}` : name;
+        const color = resolveObjectKey(scope, key);
+        return color && !isSameColor(color, getBuiltIn(component, `${statics}.${key}`));
+    });
+}
+function containsUserDefaultsColors(chart) {
+    const { type: chartType } = chart.config;
+    const chartController = registry.controllers.get(chartType);
+    const checked = new Set();
+    return chart.data.datasets.some((_, i)=>{
+        const { type, controller } = chart.getDatasetMeta(i);
+        const { datasetElementType, dataElementType } = controller || {};
+        const controllerClass = controller && controller.constructor;
+        const isArcChart = controller instanceof DoughnutController || controller instanceof PolarAreaController;
+        const names = isArcChart ? [
+            'backgroundColor'
+        ] : [
+            'backgroundColor',
+            'borderColor'
+        ];
+        return [
+            datasetElementType,
+            dataElementType
+        ].some((element)=>{
+            if (!element || checked.has(`${type}-${element.id}`)) {
+                return false;
+            }
+            checked.add(`${type}-${element.id}`);
+            const elementKey = `elements.${element.id}`;
+            const [keys] = chart.config.datasetElementScopeKeys(type, element.id);
+            const datasetColors = getSetColors(`datasets.${type}`, defaults.datasets[type]);
+            const elementColors = getSetColors(elementKey, defaults.elements[element.id]);
+            const elementNames = names.filter((name)=>elementColors[name] !== defaults[name]);
+            return containsUserColors(datasetColors, controllerClass, 'defaults', '', names) || containsUserColors(defaults.datasets[type], controllerClass, 'defaults', elementKey, names) || keys.some((path)=>containsUserColors(overrides[chartType], chartController, 'overrides', path, names)) || containsUserColors(elementColors, element, 'defaults', '', elementNames);
+        });
+    });
+}
 var plugin_colors = {
     id: 'colors',
     defaults: {
@@ -7776,7 +7877,7 @@ var plugin_colors = {
         const { data: { datasets }, options: chartOptions } = chart.config;
         const { elements } = chartOptions;
         const containsColorDefenition = containsColorsDefinitions(datasets) || containsColorsDefinition(chartOptions) || elements && containsColorsDefinitions(elements) || containsDefaultColorsDefenitions();
-        if (!options.forceOverride && containsColorDefenition) {
+        if (!options.forceOverride && (containsColorDefenition || containsUserDefaultsColors(chart))) {
             return;
         }
         const colorizer = getColorizer(chart);
@@ -7785,12 +7886,14 @@ var plugin_colors = {
 };
 
 function lttbDecimation(data, start, count, availableWidth, options) {
- const samples = options.samples || availableWidth;
+    const samples = Math.ceil(options.samples || availableWidth);
     if (samples >= count) {
         return data.slice(start, start + count);
     }
     const decimated = [];
-    const bucketWidth = (count - 2) / (samples - 2);
+    const bucketStart = (index)=>start + 1 + Math.floor(index * (count - 2) / (samples - 2));
+    let rangeOffs = bucketStart(0);
+    let avgRangeStart = bucketStart(1);
     let sampledIndex = 0;
     const endIndex = start + count - 1;
     let a = start;
@@ -7800,8 +7903,7 @@ function lttbDecimation(data, start, count, availableWidth, options) {
         let avgX = 0;
         let avgY = 0;
         let j;
-        const avgRangeStart = Math.floor((i + 1) * bucketWidth) + 1 + start;
-        const avgRangeEnd = Math.min(Math.floor((i + 2) * bucketWidth) + 1, count) + start;
+        const avgRangeEnd = Math.min(bucketStart(i + 2), endIndex + 1);
         const avgRangeLength = avgRangeEnd - avgRangeStart;
         for(j = avgRangeStart; j < avgRangeEnd; j++){
             avgX += data[j].x;
@@ -7809,11 +7911,9 @@ function lttbDecimation(data, start, count, availableWidth, options) {
         }
         avgX /= avgRangeLength;
         avgY /= avgRangeLength;
-        const rangeOffs = Math.floor(i * bucketWidth) + 1 + start;
-        const rangeTo = Math.min(Math.floor((i + 1) * bucketWidth) + 1, count) + start;
         const { x: pointAx, y: pointAy } = data[a];
         maxArea = area = -1;
-        for(j = rangeOffs; j < rangeTo; j++){
+        for(j = rangeOffs; j < avgRangeStart; j++){
             area = 0.5 * Math.abs((pointAx - avgX) * (data[j].y - pointAy) - (pointAx - data[j].x) * (avgY - pointAy));
             if (area > maxArea) {
                 maxArea = area;
@@ -7823,6 +7923,8 @@ function lttbDecimation(data, start, count, availableWidth, options) {
         }
         decimated[sampledIndex++] = maxAreaPoint;
         a = nextA;
+        rangeOffs = avgRangeStart;
+        avgRangeStart = avgRangeEnd;
     }
     decimated[sampledIndex++] = data[endIndex];
     return decimated;
@@ -8011,7 +8113,7 @@ function _segments(line, target, property) {
         }
         const targetSegments = _boundSegments(target, bounds);
         for (const tgt of targetSegments){
-            const subBounds = _getBounds(property, tpoints[tgt.start], tpoints[tgt.end], tgt.loop);
+            const subBounds = target._straight ? bounds : _getBounds(property, tpoints[tgt.start], tpoints[tgt.end], tgt.loop);
             const fillSources = _boundSegment(segment, points, subBounds);
             for (const fillSource of fillSources){
                 parts.push({
@@ -8073,7 +8175,23 @@ function _pointsFromSegments(boundary, line) {
             });
         }
     });
+    if (points.length > 2 && _isAscending(linePoints, y !== null ? 'x' : 'y')) {
+        points.splice(1, points.length - 2);
+    }
     return points;
+}
+function _isAscending(points, property) {
+    let prev = -Infinity;
+    for (const point of points){
+        if (!point.skip) {
+            const value = point[property];
+            if (!(value >= prev)) {
+                return false;
+            }
+            prev = value;
+        }
+    }
+    return true;
 }
 function _findSegmentEnd(start, end, points) {
     for(; end > start; end--){
@@ -8106,7 +8224,8 @@ function _createBoundaryLine(boundary, line) {
             tension: 0
         },
         _loop,
-        _fullLoop: _loop
+        _fullLoop: _loop,
+        _straight: !_loop && points.length === 2
     }) : null;
 }
 function _shouldApplyFill(source) {
@@ -8213,6 +8332,9 @@ function _buildStackLine(source) {
     const segments = line.segments;
     const sourcePoints = line.points;
     const linesBelow = getLinesBelow(scale, index);
+    const steppedLines = linesBelow.filter((below)=>below.options.stepped);
+    const aligned = steppedLines.length && steppedLines.every((below)=>below.points.length === sourcePoints.length && below.points.every((point, i)=>point.x === sourcePoints[i].x && !(below.options.spanGaps && point.skip)));
+    const owners = aligned ? new Map() : null;
     linesBelow.push(_createBoundaryLine({
         x: null,
         y: scale.bottom
@@ -8220,13 +8342,44 @@ function _buildStackLine(source) {
     for(let i = 0; i < segments.length; i++){
         const segment = segments[i];
         for(let j = segment.start; j <= segment.end; j++){
-            addPointsBelow(points, sourcePoints[j], linesBelow);
+            addPointsBelow(points, sourcePoints[j], linesBelow, owners);
         }
     }
     return new LineElement({
-        points,
+        points: owners ? addSteps(points, owners) : points,
         options: {}
     });
+}
+function addSteps(points, owners) {
+    const result = [];
+    let previous;
+    for (const point of points){
+        const line = previous && owners.get(point);
+        const stepped = line && line === owners.get(previous) && line.options.stepped;
+        if (stepped === 'middle') {
+            const x = (previous.x + point.x) / 2;
+            result.push({
+                x,
+                y: previous.y
+            }, {
+                x,
+                y: point.y
+            });
+        } else if (stepped === 'after') {
+            result.push({
+                x: previous.x,
+                y: point.y
+            });
+        } else if (stepped) {
+            result.push({
+                x: point.x,
+                y: previous.y
+            });
+        }
+        result.push(point);
+        previous = point;
+    }
+    return result;
 }
  function getLinesBelow(scale, index) {
     const below = [];
@@ -8242,13 +8395,16 @@ function _buildStackLine(source) {
     }
     return below;
 }
- function addPointsBelow(points, sourcePoint, linesBelow) {
+ function addPointsBelow(points, sourcePoint, linesBelow, owners) {
     const postponed = [];
     for(let j = 0; j < linesBelow.length; j++){
         const line = linesBelow[j];
         const { first, last, point } = findPoint(line, sourcePoint, 'x');
         if (!point || first && last) {
             continue;
+        }
+        if (owners) {
+            owners.set(point, line);
         }
         if (first) {
             postponed.unshift(point);
@@ -8262,10 +8418,11 @@ function _buildStackLine(source) {
     points.push(...postponed);
 }
  function findPoint(line, sourcePoint, property) {
-    const point = line.interpolate(sourcePoint, property);
-    if (!point) {
+    const interpolated = line.interpolate(sourcePoint, property);
+    if (!interpolated) {
         return {};
     }
+    const point = isArray(interpolated) ? interpolated[0] : interpolated;
     const pointValue = point[property];
     const segments = line.segments;
     const linePoints = line.points;
@@ -8539,7 +8696,7 @@ function fill(ctx, cfg) {
             } else {
                 interpolatedLineTo(ctx, target, end, property);
             }
-            const targetLoop = !!target.pathSegment(ctx, tgt, {
+            const targetLoop = !target._straight && !!target.pathSegment(ctx, tgt, {
                 move: lineLoop,
                 reverse: true
             });
@@ -8581,7 +8738,8 @@ function clipBounds(ctx, scale, clip, bounds) {
     }
 }
 function interpolatedLineTo(ctx, target, point, property) {
-    const interpolatedPoint = target.interpolate(point, property);
+    const interpolated = target.interpolate(point, property);
+    const interpolatedPoint = isArray(interpolated) ? interpolated[0] : interpolated;
     if (interpolatedPoint) {
         ctx.lineTo(interpolatedPoint.x, interpolatedPoint.y);
     }
@@ -9084,7 +9242,8 @@ class Legend extends Element {
         const titleOpts = this.options.title;
         const titleFont = toFont(titleOpts.font);
         const titlePadding = toPadding(titleOpts.padding);
-        return titleOpts.display ? titleFont.lineHeight + titlePadding.height : 0;
+        const lineCount = isArray(titleOpts.text) ? titleOpts.text.length : 1;
+        return titleOpts.display ? lineCount * titleFont.lineHeight + titlePadding.height : 0;
     }
  _computeTitleWidth() {
         const { ctx, options: { title } } = this;
@@ -9743,7 +9902,8 @@ const defaultCallbacks = {
     beforeLabel: noop,
     label (tooltipItem) {
         if (this && this.options && this.options.mode === 'dataset') {
-            return tooltipItem.label + ': ' + tooltipItem.formattedValue || tooltipItem.formattedValue;
+            const { label, formattedValue } = tooltipItem;
+            return isNullOrUndef(label) || label === '' ? formattedValue : label + ': ' + formattedValue;
         }
         let label = tooltipItem.dataset.label || '';
         if (label) {
@@ -10725,6 +10885,14 @@ function isWholeStepCount(lo, hi, step) {
     }
     niceMin = Math.round(niceMin * factor) / factor;
     niceMax = Math.round(niceMax * factor) / factor;
+    let lastValue = maxDefined ? max : Number.POSITIVE_INFINITY;
+    if (bounds === 'data' && niceMax - rmax > Math.max(spacing * 1e-9, Math.abs(rmax) * 1e-14)) {
+        const roundedDown = Math.floor(rmax * factor) / factor;
+        if (roundedDown > niceMin) {
+            niceMax = roundedDown;
+            lastValue = roundedDown;
+        }
+    }
     let j = 0;
     if (minDefined) {
         if (includeBounds && niceMin !== min) {
@@ -10743,7 +10911,7 @@ function isWholeStepCount(lo, hi, step) {
     }
     for(; j < numSpaces; ++j){
         const tickValue = Math.round((niceMin + j * spacing) * factor) / factor;
-        if (maxDefined && tickValue > max) {
+        if (tickValue > lastValue) {
             break;
         }
         ticks.push({
@@ -11489,12 +11657,13 @@ class RadialLinearScale extends LinearScaleBase {
         };
     }
  drawBackground() {
-        const { backgroundColor, grid: { circular } } = this.options;
+        const { backgroundColor, grid: { circular }, reverse } = this.options;
         if (backgroundColor) {
             const ctx = this.ctx;
+            const radius = this.getDistanceFromCenterForValue(reverse ? this._startValue : this._endValue);
             ctx.save();
             ctx.beginPath();
-            pathRadiusLine(this, this.getDistanceFromCenterForValue(this._endValue), circular, this._pointLabels.length);
+            pathRadiusLine(this, radius, circular, this._pointLabels.length);
             ctx.closePath();
             ctx.fillStyle = backgroundColor;
             ctx.fill();
@@ -11726,6 +11895,27 @@ const INTERVALS = {
     }
     return setMajorTicks(scale, ticks, map, majorUnit);
 }
+ function padRange(min, max, minDefined, maxDefined) {
+    if (min === max && minDefined === maxDefined) {
+        return {
+            min: min - 1,
+            max: max + 1
+        };
+    }
+    if (min >= max && minDefined !== maxDefined) {
+        return minDefined ? {
+            min,
+            max: min + 1
+        } : {
+            min: max - 1,
+            max
+        };
+    }
+    return {
+        min,
+        max
+    };
+}
 class TimeScale extends Scale {
     static id = 'time';
  static defaults = {
@@ -11759,6 +11949,7 @@ class TimeScale extends Scale {
         this._offsets = {};
         this._normalized = false;
         this._parseOpts = undefined;
+         this._paddedValue = undefined;
     }
     init(scaleOpts, opts = {}) {
         const time = scaleOpts.time || (scaleOpts.time = {});
@@ -11810,6 +12001,7 @@ class TimeScale extends Scale {
         max = isNumberFinite(max) && !isNaN(max) ? max : +adapter.endOf(Date.now(), unit) + 1;
         this.min = Math.min(min, max - 1);
         this.max = Math.max(min + 1, max);
+        this._paddedValue = min === max ? min : undefined;
     }
  _getLabelBounds() {
         const arr = this.getLabelTimestamps();
@@ -11829,12 +12021,12 @@ class TimeScale extends Scale {
         const timeOpts = options.time;
         const tickOpts = options.ticks;
         const timestamps = tickOpts.source === 'labels' ? this.getLabelTimestamps() : this._generate();
+        let { min, max } = this;
         if (options.bounds === 'ticks' && timestamps.length) {
-            this.min = this._userMin || timestamps[0];
-            this.max = this._userMax || timestamps[timestamps.length - 1];
+            min = this._userMin || timestamps[0];
+            max = this._userMax || timestamps[timestamps.length - 1];
+            Object.assign(this, padRange(min, max, !!this._userMin, !!this._userMax));
         }
-        const min = this.min;
-        const max = this.max;
         const ticks = _filterBetween(timestamps, min, max);
         this._unit = timeOpts.unit || (tickOpts.autoSkip ? determineUnitForAutoTicks(timeOpts.minUnit, this.min, this.max, this._getLabelCapacity(min)) : determineUnitForFormatting(this, ticks.length, timeOpts.minUnit, this.min, this.max));
         this._majorUnit = !tickOpts.major.enabled || this._unit === 'year' ? undefined : determineMajorUnit(this._unit);
@@ -12051,7 +12243,7 @@ class TimeSeriesScale extends TimeScale {
         const table = this._table = this.buildLookupTable(timestamps);
         this._minPos = interpolate(table, this.min);
         this._tableRange = interpolate(table, this.max) - this._minPos;
-        super.initOffsets(timestamps);
+        super.initOffsets(timestamps.filter((t)=>t !== null));
     }
  buildLookupTable(timestamps) {
         const { min, max } = this;
@@ -12090,13 +12282,14 @@ class TimeSeriesScale extends TimeScale {
         return table;
     }
  _generate() {
-        const min = this.min;
-        const max = this.max;
-        let timestamps = super.getDataTimestamps();
-        if (!timestamps.includes(min) || !timestamps.length) {
+        const value = this._paddedValue;
+        const min = this.min === value - 1 ? value : this.min;
+        const max = this.max === value + 1 ? value : this.max;
+        const timestamps = super.getDataTimestamps();
+        if (!timestamps.includes(min)) {
             timestamps.splice(0, 0, min);
         }
-        if (!timestamps.includes(max) || timestamps.length === 1) {
+        if (!timestamps.includes(max)) {
             timestamps.push(max);
         }
         return timestamps.sort((a, b)=>a - b);
@@ -12117,7 +12310,7 @@ class TimeSeriesScale extends TimeScale {
         return timestamps;
     }
  getDecimalForValue(value) {
-        return (interpolate(this._table, value) - this._minPos) / this._tableRange;
+        return value === null ? NaN : (interpolate(this._table, value) - this._minPos) / this._tableRange;
     }
  getValueForPixel(pixel) {
         const offsets = this._offsets;
