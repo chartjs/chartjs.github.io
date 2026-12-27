@@ -5918,6 +5918,24 @@ function moveNumericKeys(obj, start, move) {
     }
     return e;
 }
+function getUnsharedItems(items, other) {
+    if (items.length <= 1 || other.length <= 1) {
+        return items.filter((x)=>!other.some((y)=>x.datasetIndex === y.datasetIndex && x.index === y.index));
+    }
+    const byDataset = new Map();
+    for (const { datasetIndex, index } of other){
+        let indices = byDataset.get(datasetIndex);
+        if (!indices) {
+            indices = new Set();
+            byDataset.set(datasetIndex, indices);
+        }
+        indices.add(index);
+    }
+    return items.filter(({ datasetIndex, index })=>{
+        const indices = byDataset.get(datasetIndex);
+        return !indices || !indices.has(index);
+    });
+}
 class Chart {
     static defaults = defaults;
     static instances = instances;
@@ -6733,9 +6751,8 @@ class Chart {
     }
  _updateHoverStyles(active, lastActive, replay) {
         const hoverOptions = this.options.hover;
-        const diff = (a, b)=>a.filter((x)=>!b.some((y)=>x.datasetIndex === y.datasetIndex && x.index === y.index));
-        const deactivated = diff(lastActive, active);
-        const activated = replay ? active : diff(active, lastActive);
+        const deactivated = getUnsharedItems(lastActive, active);
+        const activated = replay ? active : getUnsharedItems(active, lastActive);
         if (deactivated.length) {
             this.updateHoverStyle(deactivated, hoverOptions.mode, false);
         }
