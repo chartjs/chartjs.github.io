@@ -7833,7 +7833,7 @@ function getColorizer(chart) {
 function containsColorsDefinitions(descriptors) {
     let k;
     for(k in descriptors){
-        if (descriptors[k].borderColor || descriptors[k].backgroundColor) {
+        if (containsColorsDefinition(descriptors[k])) {
             return true;
         }
     }
@@ -7897,11 +7897,15 @@ function containsUserDefaultsColors(chart) {
             }
             checked.add(`${type}-${element.id}`);
             const elementKey = `elements.${element.id}`;
+            const optionPaths = [
+                `datasets.${type}`,
+                `datasets.${type}.${elementKey}`
+            ];
             const [keys] = chart.config.datasetElementScopeKeys(type, element.id);
             const datasetColors = getSetColors(`datasets.${type}`, defaults.datasets[type]);
             const elementColors = getSetColors(elementKey, defaults.elements[element.id]);
             const elementNames = names.filter((name)=>elementColors[name] !== defaults[name]);
-            return containsUserColors(datasetColors, controllerClass, 'defaults', '', names) || containsUserColors(defaults.datasets[type], controllerClass, 'defaults', elementKey, names) || keys.some((path)=>containsUserColors(overrides[chartType], chartController, 'overrides', path, names)) || containsUserColors(elementColors, element, 'defaults', '', elementNames);
+            return optionPaths.some((path)=>names.some((name)=>resolveObjectKey(chart.config.options, `${path}.${name}`))) || containsUserColors(datasetColors, controllerClass, 'defaults', '', names) || containsUserColors(defaults.datasets[type], controllerClass, 'defaults', elementKey, names) || keys.some((path)=>containsUserColors(overrides[chartType], chartController, 'overrides', path, names)) || containsUserColors(elementColors, element, 'defaults', '', elementNames);
         });
     });
 }
