@@ -255,6 +255,7 @@ class Animation {
      _notify(resolved) {
         const method = resolved ? 'res' : 'rej';
         const promises = this._promises || [];
+        this._promises = undefined;
         for(let i = 0; i < promises.length; i++){
             promises[i][method]();
         }
