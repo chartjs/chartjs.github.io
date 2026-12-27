@@ -3474,6 +3474,7 @@ const isNullOrEmpty = (value)=>value === null || value === '';
             height: renderHeight,
             width: renderWidth,
             style: {
+                boxSizing: style.boxSizing,
                 display: style.display,
                 height: style.height,
                 width: style.width
