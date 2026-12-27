@@ -1441,7 +1441,8 @@ function barSign(size, vScale, actualBase) {
     if (size !== 0) {
         return sign(size);
     }
-    return (vScale.isHorizontal() ? 1 : -1) * (vScale.min >= actualBase ? 1 : -1);
+    const direction = sign(vScale.getPixelForDecimal(1) - vScale.getPixelForDecimal(0));
+    return direction * (vScale.min >= actualBase ? 1 : -1);
 }
 function borderProps(properties) {
     let reverse, start, end, top, bottom;
