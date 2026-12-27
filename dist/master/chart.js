@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -785,9 +785,10 @@ class DatasetController {
             meta._sorted = true;
             parsed = data;
         } else {
-            if (isArray(data[start])) {
+            const sample = isNullOrUndef(data[start]) ? data.find((value)=>!isNullOrUndef(value)) : data[start];
+            if (isArray(sample)) {
                 parsed = this.parseArrayData(meta, data, start, count);
-            } else if (isObject(data[start])) {
+            } else if (isObject(sample)) {
                 parsed = this.parseObjectData(meta, data, start, count);
             } else {
                 parsed = this.parsePrimitiveData(meta, data, start, count);
@@ -834,7 +835,7 @@ class DatasetController {
         let i, ilen, index, item;
         for(i = 0, ilen = count; i < ilen; ++i){
             index = i + start;
-            item = data[index];
+            item = data[index] || [];
             parsed[i] = {
                 x: xScale.parse(item[0], index),
                 y: yScale.parse(item[1], index)
@@ -1887,7 +1888,7 @@ class BubbleController extends DatasetController {
  parseArrayData(meta, data, start, count) {
         const parsed = super.parseArrayData(meta, data, start, count);
         for(let i = 0; i < parsed.length; i++){
-            const item = data[start + i];
+            const item = data[start + i] || [];
             parsed[i]._custom = valueOrDefault(item[2], this.resolveDataElementOptions(i + start).radius);
         }
         return parsed;
