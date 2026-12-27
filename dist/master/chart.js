@@ -29,7 +29,7 @@ class Animator {
             return;
         }
         this._running = true;
-        this._request = requestAnimFrame.call(window, ()=>{
+        this._request = requestAnimFrame(()=>{
             this._update();
             this._request = null;
             if (this._running) {
