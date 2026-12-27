@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -7078,6 +7078,16 @@ function drawBorder(ctx, element, offset, spacing, circular) {
         ctx.stroke();
     }
 }
+ function getArcOffset(startAngle, endAngle, circumference, options) {
+    const offset = (options.offset || 0) / 4;
+    const halfAngle = (startAngle + endAngle) / 2;
+    const fix = 1 - Math.sin(Math.min(PI, circumference || 0));
+    return {
+        x: Math.cos(halfAngle) * offset,
+        y: Math.sin(halfAngle) * offset,
+        radius: offset * fix
+    };
+}
 class ArcElement extends Element {
     static id = 'arc';
     static defaults = {
@@ -7145,7 +7155,20 @@ class ArcElement extends Element {
         const _circumference = valueOrDefault(circumference, endAngle - startAngle);
         const nonZeroBetween = _angleBetween(angle, startAngle, endAngle) && startAngle !== endAngle;
         const betweenAngles = _circumference >= TAU || nonZeroBetween;
-        const withinRadius = _isBetween(distance, innerRadius + rAdjust, outerRadius + rAdjust);
+        let outerOffset = 0;
+        if (this.options.offset) {
+            const offset = getArcOffset(startAngle, endAngle, circumference, this.options);
+            const offsetCenter = {
+                x: point.x + offset.x,
+                y: point.y + offset.y
+            };
+            const offsetDistance = distanceBetweenPoints(offsetCenter, {
+                x: chartX,
+                y: chartY
+            });
+            outerOffset = Math.max(0, offset.radius + distance - offsetDistance);
+        }
+        const withinRadius = _isBetween(distance, innerRadius + rAdjust, outerRadius + rAdjust + outerOffset);
         return betweenAngles && withinRadius;
     }
     getCenterPoint(useFinalPosition) {
@@ -7170,7 +7193,6 @@ class ArcElement extends Element {
     }
     draw(ctx) {
         const { options, circumference } = this;
-        const offset = (options.offset || 0) / 4;
         const spacing = (options.spacing || 0) / 2;
         const circular = options.circular;
         this.pixelMargin = options.borderAlign === 'inner' ? 0.33 : 0;
@@ -7179,10 +7201,8 @@ class ArcElement extends Element {
             return;
         }
         ctx.save();
-        const halfAngle = (this.startAngle + this.endAngle) / 2;
-        ctx.translate(Math.cos(halfAngle) * offset, Math.sin(halfAngle) * offset);
-        const fix = 1 - Math.sin(Math.min(PI, circumference || 0));
-        const radiusOffset = offset * fix;
+        const { x, y, radius: radiusOffset } = getArcOffset(this.startAngle, this.endAngle, circumference, options);
+        ctx.translate(x, y);
         ctx.fillStyle = options.backgroundColor;
         ctx.strokeStyle = options.borderColor;
         drawArc(ctx, this, radiusOffset, spacing, circular);
