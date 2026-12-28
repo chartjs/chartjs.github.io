@@ -1701,8 +1701,8 @@ class BarController extends DatasetController {
     }
     getFirstScaleIdForIndexAxis() {
         const scales = this.chart.scales;
-        const indexScaleId = this.chart.options.indexAxis;
-        return Object.keys(scales).filter((key)=>scales[key].axis === indexScaleId).shift();
+        const indexAxis = this._cachedMeta.indexAxis;
+        return Object.keys(scales).filter((key)=>scales[key].axis === indexAxis).shift();
     }
  _getAxis() {
         const axis = {};
@@ -1712,7 +1712,7 @@ class BarController extends DatasetController {
             if ((dataset.type || chartType) !== this._type) {
                 continue;
             }
-            axis[valueOrDefault(this.chart.options.indexAxis === 'x' ? dataset.xAxisID : dataset.yAxisID, firstScaleAxisId)] = true;
+            axis[valueOrDefault(this._cachedMeta.indexAxis === 'x' ? dataset.xAxisID : dataset.yAxisID, firstScaleAxisId)] = true;
         }
         return Object.keys(axis);
     }
@@ -1825,7 +1825,7 @@ class BarController extends DatasetController {
         if (ruler.grouped) {
             const stackCount = skipNull ? this._getStackCount(index) : ruler.stackCount;
             const range = options.barThickness === 'flex' ? computeFlexCategoryTraits(index, ruler, options, stackCount * axisCount) : computeFitCategoryTraits(index, ruler, options, stackCount * axisCount);
-            const axisID = this.chart.options.indexAxis === 'x' ? this.getDataset().xAxisID : this.getDataset().yAxisID;
+            const axisID = this._cachedMeta.indexAxis === 'x' ? this.getDataset().xAxisID : this.getDataset().yAxisID;
             const axisNumber = this._getAxis().indexOf(valueOrDefault(axisID, this.getFirstScaleIdForIndexAxis()));
             const stackIndex = this._getStackIndex(this.index, this._cachedMeta.stack, skipNull ? index : undefined) + axisNumber;
             center = range.start + range.chunk * stackIndex + range.chunk / 2;
@@ -2957,7 +2957,7 @@ function getAreaCenter(element, area, useFinalPosition) {
             y: position.y
         });
         const fullCircle = valueOrDefault(circumference, endAngle - startAngle) >= TAU;
-        if (fullCircle || _angleBetween(angle, startAngle, endAngle)) {
+        if (fullCircle || startAngle !== endAngle && _angleBetween(angle, startAngle, endAngle)) {
             items.push({
                 element,
                 datasetIndex,
@@ -12112,9 +12112,10 @@ class TimeScale extends Scale {
         const timestamps = tickOpts.source === 'labels' ? this.getLabelTimestamps() : this._generate();
         let { min, max } = this;
         if (options.bounds === 'ticks' && timestamps.length) {
-            min = this._userMin || timestamps[0];
-            max = this._userMax || timestamps[timestamps.length - 1];
-            Object.assign(this, padRange(min, max, !!this._userMin, !!this._userMax));
+            const { minDefined, maxDefined } = this.getUserBounds();
+            min = finiteOrDefault(this._userMin, timestamps[0]);
+            max = finiteOrDefault(this._userMax, timestamps[timestamps.length - 1]);
+            Object.assign(this, padRange(min, max, minDefined, maxDefined));
         }
         const ticks = _filterBetween(timestamps, min, max);
         this._unit = timeOpts.unit || (tickOpts.autoSkip ? determineUnitForAutoTicks(timeOpts.minUnit, this.min, this.max, this._getLabelCapacity(min)) : determineUnitForFormatting(this, ticks.length, timeOpts.minUnit, this.min, this.max));
