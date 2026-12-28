@@ -6350,6 +6350,10 @@ class Chart {
     }
  _updateHiddenIndices() {
         const { _hiddenIndices } = this;
+        if (this._dataChanges.length && !Object.keys(_hiddenIndices).length) {
+            this._dataChanges = [];
+            return;
+        }
         const changes = this._getUniformDataChanges() || [];
         for (const { method, start, count } of changes){
             const move = method === '_removeElements' ? -count : count;
@@ -12240,17 +12244,21 @@ class TimeScale extends Scale {
         return capacity > 0 ? capacity : 1;
     }
  getDataTimestamps() {
-        let timestamps = this._cache.data || [];
+        const cached = this._cache.data;
         let i, ilen;
-        if (timestamps.length) {
-            return timestamps;
+        if (cached && cached.length) {
+            return cached;
         }
         const metas = this.getMatchingVisibleMetas();
         if (this._normalized && metas.length) {
             return this._cache.data = metas[0].controller.getAllParsedValues(this);
         }
+        const timestamps = [];
         for(i = 0, ilen = metas.length; i < ilen; ++i){
-            timestamps = timestamps.concat(metas[i].controller.getAllParsedValues(this));
+            const values = metas[i].controller.getAllParsedValues(this);
+            for(let j = 0; j < values.length; ++j){
+                timestamps.push(values[j]);
+            }
         }
         return this._cache.data = this.normalize(timestamps);
     }
