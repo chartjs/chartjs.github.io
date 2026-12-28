@@ -8100,16 +8100,13 @@ var plugin_decimation = {
         }
         const availableWidth = chart.width;
         chart.data.datasets.forEach((dataset, datasetIndex)=>{
-            const { _data, indexAxis } = dataset;
+            const { _data } = dataset;
             const meta = chart.getDatasetMeta(datasetIndex);
             const data = _data || dataset.data;
             if (!Object.isExtensible(dataset)) {
                 return;
             }
-            if (resolve([
-                indexAxis,
-                chart.options.indexAxis
-            ]) === 'y') {
+            if (meta.indexAxis !== 'x') {
                 return;
             }
             if (!meta.controller.supportsDecimation) {
