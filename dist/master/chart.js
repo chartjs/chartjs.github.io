@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, x as _hasOwn, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -924,6 +924,23 @@ class DatasetController {
             }
         }
         return range;
+    }
+ _hasParsedZero(scale) {
+        if (this._parsing === false) {
+            return false;
+        }
+        const { _parsed } = this._cachedMeta;
+        const axis = scale.axis;
+        const otherScale = this._getOtherScale(scale);
+        const { min: otherMin, max: otherMax } = getUserBounds(otherScale);
+        for(let i = 0, ilen = _parsed.length; i < ilen; ++i){
+            const parsed = _parsed[i];
+            const otherValue = parsed[otherScale.axis];
+            if (parsed[axis] === undefined && _hasOwn(parsed, axis) && !(otherMin > otherValue || otherMax < otherValue)) {
+                return true;
+            }
+        }
+        return false;
     }
     getAllParsedValues(scale) {
         const parsed = this._cachedMeta._parsed;
@@ -11217,7 +11234,6 @@ class LogarithmicScale extends Scale {
             index
         ]);
         if (value === 0) {
-            this._zero = true;
             return undefined;
         }
         return isNumberFinite(value) && value > 0 ? value : null;
@@ -11226,10 +11242,8 @@ class LogarithmicScale extends Scale {
         const { min, max } = this.getMinMax(true);
         this.min = isNumberFinite(min) ? Math.max(0, min) : null;
         this.max = isNumberFinite(max) ? Math.max(0, max) : null;
-        if (this.options.beginAtZero) {
-            this._zero = true;
-        }
-        if (this._zero && this.min !== this._suggestedMin && !isNumberFinite(this._userMin)) {
+        const hasZero = !isNumberFinite(this._userMin) && (this.options.beginAtZero || this._userMin === undefined || this._suggestedMin === undefined || this.getMatchingVisibleMetas().some(({ controller })=>controller._hasParsedZero(this)));
+        if (hasZero && this.min !== this._suggestedMin) {
             this.min = min === changeExponent(this.min, 0) ? changeExponent(this.min, -1) : changeExponent(this.min, 0);
         }
         this.handleTickRangeOptions();
@@ -11264,9 +11278,14 @@ class LogarithmicScale extends Scale {
             min: this._userMin,
             max: this._userMax
         };
-        const ticks = generateTicks(generationOptions, this);
+        let ticks = generateTicks(generationOptions, this);
         if (opts.bounds === 'ticks') {
             _setMinAndMaxByKey(ticks, this, 'value');
+        }
+        if (opts.bounds === 'data') {
+            const min = this.min * (1 - 1e-12);
+            const max = this.max * (1 + 1e-12);
+            ticks = ticks.filter((tick)=>tick.value >= min && tick.value <= max);
         }
         if (opts.reverse) {
             ticks.reverse();
