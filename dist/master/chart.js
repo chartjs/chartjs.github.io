@@ -5785,7 +5785,9 @@ class Config {
             keys.forEach((key)=>addIfFound(scopes, defaults, key));
             keys.forEach((key)=>addIfFound(scopes, descriptors, key));
         });
-        const array = Array.from(scopes);
+        const array = [
+            ...scopes
+        ];
         if (array.length === 0) {
             array.push(Object.create(null));
         }
@@ -6374,7 +6376,9 @@ class Chart {
                 return;
             }
         }
-        return Array.from(changeSet).map((c)=>c.split(',')).map((a)=>({
+        return [
+            ...changeSet
+        ].map((c)=>c.split(',')).map((a)=>({
                 method: a[1],
                 start: +a[2],
                 count: +a[3]
