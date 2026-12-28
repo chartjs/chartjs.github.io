@@ -3485,6 +3485,11 @@ const EXPANDO_KEY = '$chartjs';
     pointerout: 'mouseout'
 };
 const isNullOrEmpty = (value)=>value === null || value === '';
+function setRenderSize(canvas, dimension, size) {
+    if (size !== undefined && canvas[dimension] !== size) {
+        canvas[dimension] = size;
+    }
+}
  function initCanvas(canvas, aspectRatio) {
     const style = canvas.style;
     const renderHeight = canvas.getAttribute('height');
@@ -3504,20 +3509,11 @@ const isNullOrEmpty = (value)=>value === null || value === '';
     style.display = style.display || 'block';
     style.boxSizing = style.boxSizing || 'border-box';
     if (isNullOrEmpty(renderWidth)) {
-        const displayWidth = readUsedSize(canvas, 'width');
-        if (displayWidth !== undefined) {
-            canvas.width = displayWidth;
-        }
+        setRenderSize(canvas, 'width', readUsedSize(canvas, 'width'));
     }
     if (isNullOrEmpty(renderHeight)) {
-        if (canvas.style.height === '') {
-            canvas.height = canvas.width / (aspectRatio || 2);
-        } else {
-            const displayHeight = readUsedSize(canvas, 'height');
-            if (displayHeight !== undefined) {
-                canvas.height = displayHeight;
-            }
-        }
+        const height = style.height === '' ? canvas.width / (aspectRatio || 2) : readUsedSize(canvas, 'height');
+        setRenderSize(canvas, 'height', height);
     }
     return canvas;
 }
@@ -3604,6 +3600,7 @@ function onWindowResize() {
 }
 function listenDevicePixelRatioChanges(chart, resize) {
     if (!drpListeningCharts.size) {
+        oldDevicePixelRatio = window.devicePixelRatio;
         window.addEventListener('resize', onWindowResize);
     }
     drpListeningCharts.set(chart, resize);
@@ -6086,7 +6083,8 @@ class Chart {
         const canvas = this.canvas;
         const aspectRatio = options.maintainAspectRatio && this.aspectRatio;
         const newSize = this.platform.getMaximumSize(canvas, width, height, aspectRatio);
-        const newRatio = options.devicePixelRatio || this.platform.getDevicePixelRatio();
+        const { devicePixelRatio } = options.setContext(this.getContext());
+        const newRatio = devicePixelRatio || this.platform.getDevicePixelRatio();
         const mode = this.width ? 'resize' : 'attach';
         this.width = newSize.width;
         this.height = newSize.height;
