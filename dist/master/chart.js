@@ -12103,7 +12103,8 @@ class TimeScale extends Scale {
     }
     afterAutoSkip() {
         if (this.options.offsetAfterAutoskip) {
-            this.initOffsets(this.ticks.map((tick)=>+tick.value));
+            const timestamps = this.ticks.map((tick)=>+tick.value).sort(sorter);
+            this.initOffsets(timestamps);
         }
     }
  initOffsets(timestamps = []) {
