@@ -3647,11 +3647,15 @@ function releaseObserver(chart, type, observer) {
 }
 function createProxyAndListen(chart, type, listener) {
     const canvas = chart.canvas;
-    const proxy = throttled((event)=>{
-        if (chart.ctx !== null) {
-            listener(fromNativeEvent(event, chart));
-        }
-    }, chart);
+    let count = 0;
+    const proxy = (event)=>{
+        const id = ++count;
+        requestAnimFrame(()=>{
+            if (id === count && chart.ctx !== null) {
+                listener(fromNativeEvent(event, chart));
+            }
+        });
+    };
     addListener(canvas, type, proxy);
     return proxy;
 }
@@ -5915,6 +5919,21 @@ const getChart = (key)=>{
     const canvas = getCanvas(key);
     return Object.values(instances).filter((c)=>c.canvas === canvas).pop();
 };
+ function deactivateMoved(chart, active, lastActive) {
+    const elements = new Set(active.map(({ element })=>element));
+    for (const { datasetIndex, element } of lastActive){
+        if (!element || !element.active || elements.has(element)) {
+            continue;
+        }
+        const { controller, data } = chart.getDatasetMeta(datasetIndex);
+        const index = data.indexOf(element);
+        if (index === -1) {
+            element.active = false;
+        } else {
+            controller.removeHoverStyle(element, datasetIndex, index);
+        }
+    }
+}
 function moveNumericKeys(obj, start, move) {
     const keys = Object.keys(obj);
     for (const key of keys){
@@ -6781,6 +6800,9 @@ class Chart {
         const activated = replay ? active : getUnsharedItems(active, lastActive);
         if (deactivated.length) {
             this.updateHoverStyle(deactivated, hoverOptions.mode, false);
+        }
+        if (replay && lastActive.length) {
+            deactivateMoved(this, active, lastActive);
         }
         if (activated.length && hoverOptions.mode) {
             this.updateHoverStyle(activated, hoverOptions.mode, true);
