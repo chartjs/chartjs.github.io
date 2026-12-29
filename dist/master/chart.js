@@ -1632,7 +1632,7 @@ class BarController extends DatasetController {
     }
     updateElements(bars, start, count, mode) {
         const reset = mode === 'reset';
-        const { index, _cachedMeta: { vScale } } = this;
+        const { index, _cachedMeta: { vScale, _stacked } } = this;
         const base = vScale.getBasePixel();
         const horizontal = vScale.isHorizontal();
         const ruler = this._getRuler();
@@ -1644,7 +1644,7 @@ class BarController extends DatasetController {
                 head: base
             } : this._calculateBarValuePixels(i);
             const ipixels = this._calculateBarIndexPixels(i, ruler);
-            const stack = (parsed._stacks || {})[vScale.axis];
+            const stack = _stacked && parsed._stacks ? parsed._stacks[vScale.axis] : undefined;
             const properties = {
                 horizontal,
                 base: vpixels.base,
