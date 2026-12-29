@@ -12373,7 +12373,7 @@ class TimeSeriesScale extends TimeScale {
             next = items[i + 1];
             prev = items[i - 1];
             curr = items[i];
-            if (Math.round((next + prev) / 2) !== curr) {
+            if (curr - prev !== next - curr) {
                 table.push({
                     time: curr,
                     pos: i / (ilen - 1)
