@@ -6296,7 +6296,10 @@ class Chart {
     }
  _resetElements() {
         each(this.data.datasets, (dataset, datasetIndex)=>{
-            this.getDatasetMeta(datasetIndex).controller.reset();
+            const { controller } = this.getDatasetMeta(datasetIndex);
+            if (controller) {
+                controller.reset();
+            }
         }, this);
     }
  reset() {
@@ -6666,6 +6669,12 @@ class Chart {
  _updateVisibility(datasetIndex, dataIndex, visible) {
         const mode = visible ? 'show' : 'hide';
         const meta = this.getDatasetMeta(datasetIndex);
+        if (!meta.controller) {
+            if (!defined(dataIndex)) {
+                this.setDatasetVisibility(datasetIndex, visible);
+            }
+            return;
+        }
         const anims = meta.controller._resolveAnimations(undefined, mode);
         if (defined(dataIndex)) {
             meta.data[dataIndex].hidden = !visible;
@@ -8499,21 +8508,26 @@ function parseFillOption(line) {
 
 function _buildStackLine(source) {
     const { scale, index, line } = source;
+    const axis = source.axis === 'y' ? 'y' : 'x';
     const points = [];
     const segments = line.segments;
     const sourcePoints = line.points;
     const linesBelow = getLinesBelow(scale, index);
     const steppedLines = linesBelow.filter((below)=>below.options.stepped);
-    const aligned = steppedLines.length && steppedLines.every((below)=>below.points.length === sourcePoints.length && below.points.every((point, i)=>point.x === sourcePoints[i].x && !(below.options.spanGaps && point.skip)));
+    const aligned = steppedLines.length && steppedLines.every((below)=>below.points.length === sourcePoints.length && below.points.every((point, i)=>point[axis] === sourcePoints[i][axis] && !(below.options.spanGaps && point.skip)));
     const owners = aligned ? new Map() : null;
-    linesBelow.push(_createBoundaryLine({
+    const boundary = axis === 'y' ? {
+        x: scale.getPixelForDecimal(0),
+        y: null
+    } : {
         x: null,
         y: scale.bottom
-    }, line));
+    };
+    linesBelow.push(_createBoundaryLine(boundary, line));
     for(let i = 0; i < segments.length; i++){
         const segment = segments[i];
         for(let j = segment.start; j <= segment.end; j++){
-            addPointsBelow(points, sourcePoints[j], linesBelow, owners);
+            addPointsBelow(points, sourcePoints[j], linesBelow, owners, axis);
         }
     }
     return new LineElement({
@@ -8566,11 +8580,11 @@ function addSteps(points, owners) {
     }
     return below;
 }
- function addPointsBelow(points, sourcePoint, linesBelow, owners) {
+ function addPointsBelow(points, sourcePoint, linesBelow, owners, axis) {
     const postponed = [];
     for(let j = 0; j < linesBelow.length; j++){
         const line = linesBelow[j];
-        const { first, last, point } = findPoint(line, sourcePoint, 'x');
+        const { first, last, point } = findPoint(line, sourcePoint, axis);
         if (!point || first && last) {
             continue;
         }
