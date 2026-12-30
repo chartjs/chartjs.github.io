@@ -11426,7 +11426,8 @@ function updateLimits(limits, orig, angle, hLimits, vLimits) {
     if (hLimits.start < orig.l) {
         x = (orig.l - hLimits.start) / sin;
         limits.l = Math.min(limits.l, orig.l - x);
-    } else if (hLimits.end > orig.r) {
+    }
+    if (hLimits.end > orig.r) {
         x = (hLimits.end - orig.r) / sin;
         limits.r = Math.max(limits.r, orig.r + x);
     }
@@ -11695,9 +11696,13 @@ class RadialLinearScale extends LinearScaleBase {
         }
     }
     setCenterPoint(leftMovement, rightMovement, topMovement, bottomMovement) {
-        this.xCenter += Math.floor((leftMovement - rightMovement) / 2);
-        this.yCenter += Math.floor((topMovement - bottomMovement) / 2);
         this.drawingArea -= Math.min(this.drawingArea / 2, Math.max(leftMovement, rightMovement, topMovement, bottomMovement));
+        const maxX = this.width / 2 - this.drawingArea;
+        const maxY = this.height / 2 - this.drawingArea;
+        const x = (Math.min(leftMovement, this.width) - Math.min(rightMovement, this.width)) / 2;
+        const y = (Math.min(topMovement, this.height) - Math.min(bottomMovement, this.height)) / 2;
+        this.xCenter += Math.floor(_limitValue(x, -maxX, maxX));
+        this.yCenter += Math.floor(_limitValue(y, -maxY, maxY));
     }
     getIndexAngle(index) {
         const angleMultiplier = TAU / (this._pointLabels.length || 1);
