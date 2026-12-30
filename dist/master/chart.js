@@ -4348,6 +4348,14 @@ var adapters = {
 function getAreaCenter(element, area, useFinalPosition) {
     return element._getAreaCenter ? element._getAreaCenter(area, useFinalPosition) : undefined;
 }
+ function distanceToDefined(parsed, axis, start, step) {
+    for(let i = start; i >= 0 && i < parsed.length; i += step){
+        if (!isNullOrUndef(parsed[i][axis])) {
+            return Math.abs(i - start);
+        }
+    }
+    return 0;
+}
  function binarySearch(metaset, axis, value, intersect) {
     const { controller, data, _sorted } = metaset;
     const iScale = controller._cachedMeta.iScale;
@@ -4359,10 +4367,8 @@ function getAreaCenter(element, area, useFinalPosition) {
             if (spanGaps) {
                 const { vScale } = controller._cachedMeta;
                 const { _parsed } = metaset;
-                const distanceToDefinedLo = _parsed.slice(0, result.lo + 1).reverse().findIndex((point)=>!isNullOrUndef(point[vScale.axis]));
-                result.lo -= Math.max(0, distanceToDefinedLo);
-                const distanceToDefinedHi = _parsed.slice(result.hi).findIndex((point)=>!isNullOrUndef(point[vScale.axis]));
-                result.hi += Math.max(0, distanceToDefinedHi);
+                result.lo -= distanceToDefined(_parsed, vScale.axis, Math.min(result.lo, _parsed.length - 1), -1);
+                result.hi += distanceToDefined(_parsed, vScale.axis, result.hi, 1);
             }
             return result;
         } else if (controller._sharedOptions) {
