@@ -4587,7 +4587,7 @@ class Scale extends Element {
         }
         return this.getMatchingVisibleMetas().length > 0;
     }
- _computeGridLineItems(chartArea) {
+ _computeGridLineItems(chartArea, borderOnly = false) {
         const axis = this.axis;
         const chart = this.chart;
         const options = this.options;
@@ -4655,6 +4655,10 @@ class Scale extends Element {
             x1 = chartArea.left;
             x2 = chartArea.right;
         }
+        this._borderValue = borderValue;
+        if (borderOnly) {
+            return items;
+        }
         const limit = valueOrDefault(options.ticks.maxTicksLimit, ticksLength);
         const step = Math.max(1, Math.ceil(ticksLength / limit));
         for(i = 0; i < ticksLength; i += step){
@@ -4699,7 +4703,6 @@ class Scale extends Element {
             });
         }
         this._ticksLength = ticksLength;
-        this._borderValue = borderValue;
         return items;
     }
  _computeLabelItems(chartArea) {
@@ -5048,6 +5051,9 @@ class Scale extends Element {
             return;
         }
         const lastLineWidth = grid.setContext(this.getContext(0)).lineWidth;
+        if (!this._gridLineItems) {
+            this._computeGridLineItems(chart.chartArea, true);
+        }
         const borderValue = this._borderValue;
         let x1, x2, y1, y2;
         if (this.isHorizontal()) {
