@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, au as isArray, b7 as defaults, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, x as _hasOwn, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ay as isNumber, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, b0 as toRadians, K as _measureText, c as _alignPixel, a_ as toPadding, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, ai as each, d as _alignStartEnd, H as HALF_PI, a2 as _toLeftRightCenter, J as _lookupByKey, g as _arrayUnique, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, a5 as almostEquals, e as _angleBetween, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, au as isArray, b7 as defaults, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, x as _hasOwn, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ay as isNumber, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, b0 as toRadians, K as _measureText, c as _alignPixel, a_ as toPadding, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, ai as each, d as _alignStartEnd, H as HALF_PI, a2 as _toLeftRightCenter, J as _lookupByKey, g as _arrayUnique, T as TAU, aW as toDimension, am as formatNumber, a5 as almostEquals, e as _angleBetween, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -3471,6 +3471,13 @@ function getRatioAndOffset(rotation, circumference, cutout) {
         offsetY
     };
 }
+ function getMaxRadius(size, cutout, pieRatio, ringRatio) {
+    const pixels = toDimension(cutout, 0);
+    const share = Math.min(toDimension(cutout, 1) - pixels, 1);
+    const difference = pieRatio - ringRatio;
+    const maxRadius = (size / 2 + difference * pixels) / (pieRatio - difference * share);
+    return Math.min(maxRadius, size / 2 / ringRatio);
+}
 class DoughnutController extends DatasetController {
     static id = 'doughnut';
  static defaults = {
@@ -3610,16 +3617,14 @@ class DoughnutController extends DatasetController {
         const meta = this._cachedMeta;
         const arcs = meta.data;
         const spacing = this.getMaxBorderWidth() + this.getMaxOffset(arcs) + this.options.spacing;
-        const maxSize = Math.max((Math.min(chartArea.width, chartArea.height) - spacing) / 2, 0);
-        const cutout = Math.min(toPercentage(this.options.cutout, maxSize), 1);
         const chartWeight = this._getRingWeight(this.index);
         const { circumference, rotation } = this._getRotationExtents();
-        const { ratioX, ratioY, offsetX, offsetY } = getRatioAndOffset(rotation, circumference, cutout);
-        const maxWidth = (chartArea.width - spacing) / ratioX;
-        const maxHeight = (chartArea.height - spacing) / ratioY;
-        const maxRadius = Math.max(Math.min(maxWidth, maxHeight) / 2, 0);
+        const pie = getRatioAndOffset(rotation, circumference, 0);
+        const ring = getRatioAndOffset(rotation, circumference, 1);
+        const maxRadius = Math.max(Math.min(getMaxRadius(chartArea.width - spacing, this.options.cutout, pie.ratioX, ring.ratioX), getMaxRadius(chartArea.height - spacing, this.options.cutout, pie.ratioY, ring.ratioY)), 0);
         const outerRadius = toDimension(this.options.radius, maxRadius);
-        const innerRadius = Math.max(outerRadius * cutout, 0);
+        const innerRadius = Math.max(Math.min(toDimension(this.options.cutout, outerRadius), outerRadius), 0);
+        const { offsetX, offsetY } = getRatioAndOffset(rotation, circumference, innerRadius / outerRadius || 0);
         const radiusLength = (outerRadius - innerRadius) / this._getVisibleDatasetWeightTotal();
         this.offsetX = offsetX * outerRadius;
         this.offsetY = offsetY * outerRadius;
