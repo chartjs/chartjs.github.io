@@ -5943,18 +5943,18 @@ const getChart = (key)=>{
         }
     }
 }
-function moveNumericKeys(obj, start, move) {
-    const keys = Object.keys(obj);
-    for (const key of keys){
+ function moveNumericKeys(obj, start, move) {
+    const moved = {};
+    for (const key of Object.keys(obj)){
         const intKey = +key;
         if (intKey >= start) {
-            const value = obj[key];
-            delete obj[key];
-            if (move > 0 || intKey > start) {
-                obj[intKey + move] = value;
+            if (move > 0 || intKey >= start - move) {
+                moved[intKey + move] = obj[key];
             }
+            delete obj[key];
         }
     }
+    Object.assign(obj, moved);
 }
  function determineLastEvent(e, lastEvent, inChartArea, isClick) {
     if (!inChartArea || e.type === 'mouseout') {
@@ -6297,9 +6297,13 @@ class Chart {
         minPadding = this._minPadding = options.layout.autoPadding ? minPadding : 0;
         this._updateLayout(minPadding);
         if (!animsDisabled) {
-            each(newControllers, (controller)=>{
-                controller.reset();
-            });
+            if (mode === 'attach') {
+                this._resetElements();
+            } else {
+                each(newControllers, (controller)=>{
+                    controller.reset();
+                });
+            }
         }
         this._deactivateHidden();
         this._updateDatasets(mode);
@@ -6723,7 +6727,7 @@ class Chart {
             }
         };
         const listener = (width, height)=>{
-            if (this.canvas) {
+            if (this.canvas && this.attached) {
                 this.resize(width, height);
             }
         };
