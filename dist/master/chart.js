@@ -8941,7 +8941,7 @@ function getAlignedHitBox(x, textWidth, boxWidth, fontSize, textAlign, right) {
     }
     return item.textAlign || (item.textAlign = labelAlign);
 }
- function placeItem({ layout: { font, boxWidth, boxHeight, itemHeight, usePointStyle }, rtlHelper, rtl }, hitbox, textAlign, x, right) {
+ function placeItem({ layout: { font, boxWidth, boxHeight, itemHeight, usePointStyle }, rtlHelper, rtl }, hitbox, item, textAlign, x, right) {
     const halfFontSize = font.size / 2;
     const y = hitbox.top;
     const realX = rtlHelper.x(x);
@@ -8957,6 +8957,10 @@ function getAlignedHitBox(x, textWidth, boxWidth, fontSize, textAlign, right) {
     text.align = rtlHelper.textAlign(textAlign);
     text.x = rtlHelper.x(_textX(text.align, x + boxWidth + halfFontSize, right, rtl));
     text.y = y + itemHeight / 2;
+    if (itemHeight > font.size && item && isArray(item.text) && item.text.length > 1) {
+        const lineSpan = (item.text.length - 1) * font.lineHeight;
+        text.y = y + Math.max(halfFontSize, Math.min(itemHeight / 2, hitbox.height - lineSpan - halfFontSize));
+    }
 }
  function coverAlignedText({ layout: { font, boxWidth }, rtlHelper }, hitbox, textAlign, x, right) {
     const aligned = getAlignedHitBox(x, hitbox._text.width, boxWidth, font.size, textAlign, right);
@@ -9195,7 +9199,7 @@ class Legend extends Element {
                     left = _alignStartEnd(align, this.left + padding, this.right - this.lineWidths[row]);
                 }
                 hitbox.top += this.top + titleHeight + padding;
-                placeItem(placement, hitbox, applyItemTextAlign(legendItems[i], labelAlign), left, left + hitbox.width);
+                placeItem(placement, hitbox, legendItems[i], applyItemTextAlign(legendItems[i], labelAlign), left, left + hitbox.width);
                 hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(left), hitbox.width);
                 left += hitbox.width + padding;
             }
@@ -9212,7 +9216,7 @@ class Legend extends Element {
                 const x = hitbox.left + this.left + padding;
                 const right = this._columnRight(x, col);
                 const textAlign = applyItemTextAlign(legendItems[i], labelAlign);
-                placeItem(placement, hitbox, textAlign, x, right);
+                placeItem(placement, hitbox, legendItems[i], textAlign, x, right);
                 coverAlignedText(placement, hitbox, textAlign, x, right);
                 top += hitbox.height + padding;
             }
@@ -11125,6 +11129,9 @@ class LinearScaleBase extends Scale {
         const ticks = generateTicks$1(numericGeneratorOptions, dataRange);
         if (opts.bounds === 'ticks') {
             _setMinAndMaxByKey(ticks, this, 'value');
+        } else if (opts.bounds === 'data' && opts.grace) {
+            this.min = Math.min(this.min, dataRange.min);
+            this.max = Math.max(this.max, dataRange.max);
         }
         if (opts.reverse) {
             ticks.reverse();
