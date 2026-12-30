@@ -544,12 +544,12 @@ function getLastIndexInStack(stack, metas, positive) {
     return null;
 }
 function updateStacks(controller, parsed) {
-    if (!parsed.length) {
+    const { chart, _cachedMeta: meta } = controller;
+    const { iScale, vScale, index: datasetIndex } = meta;
+    if (!parsed.length || !vScale) {
         return;
     }
-    const { chart, _cachedMeta: meta } = controller;
     const stacks = chart._stacks || (chart._stacks = {});
-    const { iScale, vScale, index: datasetIndex } = meta;
     const iAxis = iScale.axis;
     const vAxis = vScale.axis;
     const key = getStackKey(iScale, vScale, meta);
