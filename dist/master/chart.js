@@ -12113,8 +12113,11 @@ class TimeScale extends Scale {
         }
         min = isNumberFinite(min) && !isNaN(min) ? min : +adapter.startOf(Date.now(), unit);
         max = isNumberFinite(max) && !isNaN(max) ? max : +adapter.endOf(Date.now(), unit) + 1;
-        this.min = Math.min(min, max - 1);
-        this.max = Math.max(min + 1, max);
+        const singleBound = minDefined !== maxDefined;
+        const barAtBound = singleBound && options.offset && options.bounds === 'data' && min === max && this.getDataTimestamps().includes(min);
+        const keepBound = singleBound && !barAtBound;
+        this.min = keepBound && minDefined ? min : Math.min(min, max - 1);
+        this.max = keepBound && maxDefined ? max : Math.max(min + 1, max);
         this._paddedValue = min === max ? min : undefined;
     }
  _getLabelBounds() {
