@@ -70,7 +70,9 @@ class Animator {
                 this._notify(chart, anims, date, 'complete');
                 anims.initial = false;
             }
-            remaining += items.length;
+        });
+        this._charts.forEach(({ running, items })=>{
+            remaining += running ? items.length : 0;
         });
         this._lastDate = date;
         if (remaining === 0) {
@@ -4806,10 +4808,10 @@ class Scale extends Element {
                 let left = 0 - labelPadding.left;
                 switch(textBaseline){
                     case 'middle':
-                        top -= height / 2;
+                        top -= lineHeight / 2;
                         break;
                     case 'bottom':
-                        top -= height;
+                        top -= lineHeight;
                         break;
                 }
                 switch(tickTextAlign){
