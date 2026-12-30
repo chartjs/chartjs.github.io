@@ -509,10 +509,20 @@ function applyStack(stack, value, dsIndex, options = {}) {
     }
     return value;
 }
+ function getRaw(controller, index) {
+    const data = controller.getDataset().data;
+    if (data === controller._data || !isObject(data)) {
+        return data[index];
+    }
+    const point = controller._data[index];
+    return point && point[valueAxisKey(controller._cachedMeta)];
+}
+ function valueAxisKey(meta) {
+    return meta.vScale.axis === 'x' ? 'x' : 'y';
+}
 function convertObjectDataToArray(data, meta) {
-    const { iScale, vScale } = meta;
-    const iAxisKey = iScale.axis === 'x' ? 'x' : 'y';
-    const vAxisKey = vScale.axis === 'x' ? 'x' : 'y';
+    const iAxisKey = meta.iScale.axis === 'x' ? 'x' : 'y';
+    const vAxisKey = valueAxisKey(meta);
     const keys = Object.keys(data);
     const adata = new Array(keys.length);
     let i, ilen, key;
@@ -1032,7 +1042,7 @@ class DatasetController {
             const element = this._cachedMeta.data[index];
             context = element.$context || (element.$context = createDataContext(this.getContext(), index, element));
             context.parsed = this.getParsed(index);
-            context.raw = dataset.data[index];
+            context.raw = getRaw(this, index);
             context.index = context.dataIndex = index;
         } else {
             context = this.$context || (this.$context = createDatasetContext(this.chart.getContext(), this.index));
@@ -3812,7 +3822,7 @@ class LineController extends DatasetController {
     }
     updateElements(points, start, count, mode) {
         const reset = mode === 'reset';
-        const { iScale, vScale, _stacked, _dataset } = this._cachedMeta;
+        const { iScale, vScale, _stacked } = this._cachedMeta;
         const { sharedOptions, includeOptions } = this._getSharedOptions(start, mode);
         const iAxis = iScale.axis;
         const vAxis = vScale.axis;
@@ -3837,7 +3847,7 @@ class LineController extends DatasetController {
             properties.stop = i > 0 && Math.abs(parsed[iAxis] - prevParsed[iAxis]) > maxGapLength;
             if (segment) {
                 properties.parsed = parsed;
-                properties.raw = _dataset.data[i];
+                properties.raw = getRaw(this, i);
             }
             if (includeOptions) {
                 properties.options = sharedOptions || this.resolveDataElementOptions(i, point.active ? 'active' : mode);
@@ -4224,7 +4234,7 @@ class ScatterController extends DatasetController {
     }
     updateElements(points, start, count, mode) {
         const reset = mode === 'reset';
-        const { iScale, vScale, _stacked, _dataset } = this._cachedMeta;
+        const { iScale, vScale, _stacked } = this._cachedMeta;
         const firstOpts = this.resolveDataElementOptions(start, mode);
         const sharedOptions = this.getSharedOptions(firstOpts);
         const includeOptions = this.includeOptions(mode, sharedOptions);
@@ -4245,7 +4255,7 @@ class ScatterController extends DatasetController {
             properties.stop = i > 0 && Math.abs(parsed[iAxis] - prevParsed[iAxis]) > maxGapLength;
             if (segment) {
                 properties.parsed = parsed;
-                properties.raw = _dataset.data[i];
+                properties.raw = getRaw(this, i);
             }
             if (includeOptions) {
                 properties.options = sharedOptions || this.resolveDataElementOptions(i, point.active ? 'active' : mode);
@@ -9913,7 +9923,7 @@ function pushOrConcat(base, toPush) {
         chart,
         label,
         parsed: controller.getParsed(index),
-        raw: chart.data.datasets[datasetIndex].data[index],
+        raw: getRaw(controller, index),
         formattedValue: value,
         dataset: controller.getDataset(),
         dataIndex: index,
