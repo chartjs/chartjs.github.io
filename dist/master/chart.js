@@ -4808,7 +4808,12 @@ class Scale extends Element {
                 }
             } else {
                 y = pixel;
-                textOffset = (1 - lineCount) * lineHeight / 2;
+                textOffset = (1 - lineCount) * lineHeight;
+                if (textBaseline === 'top') {
+                    textOffset = 0;
+                } else if (textBaseline === 'middle') {
+                    textOffset /= 2;
+                }
             }
             let backdrop;
             if (optsAtIndex.showLabelBackdrop) {
