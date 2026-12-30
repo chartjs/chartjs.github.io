@@ -2890,8 +2890,9 @@ function getAreaCenter(element, area, useFinalPosition) {
             const el = data[0];
             const range = typeof el.getRange === 'function' && el.getRange(axis);
             if (range) {
-                const start = lookupMethod(data, axis, value - range);
-                const end = lookupMethod(data, axis, value + range);
+                const delta = iScale._reversePixels ? -range : range;
+                const start = lookupMethod(data, axis, value - delta);
+                const end = lookupMethod(data, axis, value + delta);
                 return {
                     lo: start.lo,
                     hi: end.hi
@@ -3018,7 +3019,7 @@ function getAreaCenter(element, area, useFinalPosition) {
             });
         }
     }
-    evaluateInteractionItems(chart, axis, position, evaluationFunc);
+    evaluateInteractionItems(chart, axis, position, evaluationFunc, intersect);
     return items;
 }
  function getNearestItems(chart, position, axis, intersect, useFinalPosition, includeInvisible) {
@@ -3040,7 +3041,7 @@ function getAreaCenter(element, area, useFinalPosition) {
             });
             intersectsItem = intersectsItem || element.inRange(position.x, position.y, useFinalPosition);
         }
-    });
+    }, true);
     if (intersect && !intersectsItem) {
         return [];
     }
