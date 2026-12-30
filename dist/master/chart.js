@@ -7999,35 +7999,63 @@ function lttbDecimation(data, start, count, availableWidth, options) {
     let avgRangeStart = bucketStart(1);
     let sampledIndex = 0;
     const endIndex = start + count - 1;
+    const maxGap = 2 * Math.abs(data[endIndex].x - data[start].x) / samples;
+    let lastIndex = start;
+    const isLostGap = (index, bucket)=>lastIndex < index - 1 && lastIndex >= bucketStart(bucket - 1) && isNumberFinite(data[lastIndex].y) && Math.abs(data[index].x - data[lastIndex].x) > maxGap;
     let a = start;
     let i, maxAreaPoint, maxArea, area, nextA;
     decimated[sampledIndex++] = data[a];
     for(i = 0; i < samples - 2; i++){
         let avgX = 0;
         let avgY = 0;
+        let avgCount = 0;
         let j;
         const avgRangeEnd = Math.min(bucketStart(i + 2), endIndex + 1);
-        const avgRangeLength = avgRangeEnd - avgRangeStart;
         for(j = avgRangeStart; j < avgRangeEnd; j++){
-            avgX += data[j].x;
-            avgY += data[j].y;
+            const { x, y } = data[j];
+            if (isNumberFinite(y)) {
+                avgX += x;
+                avgY += y;
+                avgCount++;
+            }
         }
-        avgX /= avgRangeLength;
-        avgY /= avgRangeLength;
+        if (avgCount > 0) {
+            avgX /= avgCount;
+            avgY /= avgCount;
+        }
         const { x: pointAx, y: pointAy } = data[a];
+        const hasPointA = isNumberFinite(pointAy);
         maxArea = area = -1;
+        maxAreaPoint = data[rangeOffs];
+        nextA = a;
+        let gapPoint;
         for(j = rangeOffs; j < avgRangeStart; j++){
-            area = 0.5 * Math.abs((pointAx - avgX) * (data[j].y - pointAy) - (pointAx - data[j].x) * (avgY - pointAy));
+            const { x, y } = data[j];
+            if (!isNumberFinite(y)) {
+                continue;
+            }
+            if (isLostGap(j, i)) {
+                gapPoint = data[j - 1];
+            }
+            lastIndex = j;
+            if (hasPointA && avgCount > 0) {
+                area = 0.5 * Math.abs((pointAx - avgX) * (y - pointAy) - (pointAx - x) * (avgY - pointAy));
+            } else {
+                area = Math.abs(y - (hasPointA ? pointAy : avgY));
+            }
             if (area > maxArea) {
                 maxArea = area;
                 maxAreaPoint = data[j];
                 nextA = j;
             }
         }
-        decimated[sampledIndex++] = maxAreaPoint;
+        decimated[sampledIndex++] = gapPoint || maxAreaPoint;
         a = nextA;
         rangeOffs = avgRangeStart;
         avgRangeStart = avgRangeEnd;
+    }
+    if (i > 0 && isNumberFinite(data[endIndex].y) && isLostGap(endIndex, i)) {
+        decimated[sampledIndex - 1] = data[endIndex - 1];
     }
     decimated[sampledIndex++] = data[endIndex];
     return decimated;
@@ -8047,12 +8075,17 @@ function minMaxDecimation(data, start, count, availableWidth) {
         y = point.y;
         const truncX = x | 0;
         if (truncX === prevX) {
-            if (y < minY) {
-                minY = y;
-                minIndex = i;
-            } else if (y > maxY) {
-                maxY = y;
-                maxIndex = i;
+            if (isNumberFinite(y)) {
+                if (isNullOrUndef(minIndex)) {
+                    minY = maxY = y;
+                    minIndex = maxIndex = i;
+                } else if (y < minY) {
+                    minY = y;
+                    minIndex = i;
+                } else if (y > maxY) {
+                    maxY = y;
+                    maxIndex = i;
+                }
             }
             avgX = (countX * avgX + point.x) / ++countX;
         } else {
@@ -8066,7 +8099,7 @@ function minMaxDecimation(data, start, count, availableWidth) {
                         x: avgX
                     });
                 }
-                if (intermediateIndex2 !== startIndex && intermediateIndex2 !== lastIndex) {
+                if (intermediateIndex2 !== intermediateIndex1 && intermediateIndex2 !== startIndex && intermediateIndex2 !== lastIndex) {
                     decimated.push({
                         ...data[intermediateIndex2],
                         x: avgX
@@ -8079,8 +8112,13 @@ function minMaxDecimation(data, start, count, availableWidth) {
             decimated.push(point);
             prevX = truncX;
             countX = 0;
-            minY = maxY = y;
-            minIndex = maxIndex = startIndex = i;
+            startIndex = i;
+            if (isNumberFinite(y)) {
+                minY = maxY = y;
+                minIndex = maxIndex = i;
+            } else {
+                minY = maxY = minIndex = maxIndex = undefined;
+            }
         }
     }
     return decimated;
