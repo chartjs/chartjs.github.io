@@ -9362,7 +9362,7 @@ class Legend extends Element {
             for(i = 0; i < lh.length; ++i){
                 hitBox = lh[i];
                 if (_isBetween(x, hitBox.left, hitBox.left + hitBox.width) && _isBetween(y, hitBox.top, hitBox.top + hitBox.height)) {
-                    return this.legendItems[i];
+                    return this.legendItems[i] || null;
                 }
             }
         }
