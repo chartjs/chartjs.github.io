@@ -8700,9 +8700,9 @@ class simpleArc {
 }
 
 function _getTarget(source) {
-    const { chart, fill, line } = source;
+    const { fill, line, target } = source;
     if (isNumberFinite(fill)) {
-        return getLineByIndex(chart, fill);
+        return target && target.visible ? target.line : null;
     }
     if (fill === 'stack') {
         return _buildStackLine(source);
@@ -8715,11 +8715,6 @@ function _getTarget(source) {
         return boundary;
     }
     return _createBoundaryLine(boundary, line);
-}
-function getLineByIndex(chart, index) {
-    const meta = chart.getDatasetMeta(index);
-    const visible = meta && chart.isDatasetVisible(index);
-    return visible ? meta.dataset : null;
 }
 function computeBoundary(source) {
     const scale = source.scale || {};
@@ -8763,12 +8758,11 @@ function computeCircularBoundary(source) {
 
 function _drawfill(ctx, source, area) {
     const target = _getTarget(source);
-    const { chart, index, line, scale, axis } = source;
+    const { chart, meta, line, scale, axis } = source;
     const lineOpts = line.options;
     const fillOption = lineOpts.fill;
     const color = lineOpts.backgroundColor;
     const { above = color, below = color } = fillOption || {};
-    const meta = chart.getDatasetMeta(index);
     const clip = getDatasetClipArea(chart, meta);
     if (target && line.points.length) {
         clipArea(ctx, clipToIndexBounds(area, meta.iScale));
@@ -8987,6 +8981,7 @@ var index = {
                 source = {
                     visible: chart.isDatasetVisible(i),
                     index: i,
+                    meta,
                     fill: _decodeFill(line, i, count),
                     chart,
                     axis: meta.indexAxis,
@@ -9003,6 +8998,7 @@ var index = {
                 continue;
             }
             source.fill = _resolveTarget(sources, i, options.propagate);
+            source.target = isNumberFinite(source.fill) ? sources[source.fill] : null;
         }
     },
     beforeDraw (chart, _args, options) {
