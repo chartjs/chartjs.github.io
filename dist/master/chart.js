@@ -4120,7 +4120,7 @@ class RadarController extends DatasetController {
         const points = meta.data || [];
         const labels = meta.iScale.getLabels();
         line.points = points;
-        if (mode !== 'resize') {
+        if (mode !== 'resize' || !line.options) {
             const options = this.resolveDatasetElementOptions(mode);
             if (!this.options.showLine) {
                 options.borderWidth = 0;
@@ -4152,6 +4152,11 @@ class RadarController extends DatasetController {
             };
             this.updateElement(point, i, properties, mode);
         }
+    }
+    draw() {
+        const { dataset: line, iScale } = this._cachedMeta;
+        line.updateControlPoints(this.chart.chartArea, iScale.axis);
+        super.draw();
     }
 }
 
