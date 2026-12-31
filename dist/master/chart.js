@@ -1501,21 +1501,29 @@ function getPixelLimit(endPixel) {
     }
     return result;
 }
- function getPixelForGridLine(scale, index, offsetGridLines) {
-    const length = scale.ticks.length;
+ function findTicks(ticks, generatedTicks) {
+    const indices = [];
+    generatedTicks.forEach((tick, index)=>{
+        if (indices.length < ticks.length && tick.value === ticks[indices.length].value) {
+            indices.push(index);
+        }
+    });
+    return indices.length === ticks.length ? indices : [];
+}
+ function getPixelForGridLine(scale, index, offsetGridLines, length, getTickPixel) {
     const validIndex = Math.min(index, length - 1);
     const start = scale._startPixel;
     const end = scale._endPixel;
     const epsilon = 1e-6;
-    let lineValue = scale.getPixelForTick(validIndex);
+    let lineValue = getTickPixel(validIndex);
     let offset;
     if (offsetGridLines) {
         if (length === 1) {
             offset = Math.max(lineValue - start, end - lineValue);
         } else if (index === 0) {
-            offset = (scale.getPixelForTick(1) - lineValue) / 2;
+            offset = (getTickPixel(1) - lineValue) / 2;
         } else {
-            offset = (lineValue - scale.getPixelForTick(validIndex - 1)) / 2;
+            offset = (lineValue - getTickPixel(validIndex - 1)) / 2;
         }
         lineValue += validIndex < index ? offset : -offset;
         if (lineValue < start - epsilon || lineValue > end + epsilon) {
@@ -1637,6 +1645,8 @@ class Scale extends Element {
         this.max = undefined;
         this._range = undefined;
          this.ticks = [];
+         this._generatedTicks = null;
+ this._ticksAreSlots = false;
          this._gridLineItems = null;
          this._labelItems = null;
          this._labelSizes = null;
@@ -1769,6 +1779,7 @@ class Scale extends Element {
         this.beforeBuildTicks();
         this.ticks = this.buildTicks() || [];
         this.afterBuildTicks();
+        this._generatedTicks = this._ticksAreSlots && this.options.grid.offset ? this.ticks.slice() : null;
         const samplingEnabled = sampleSize < this.ticks.length;
         this._convertTicksToLabels(samplingEnabled ? sample(this.ticks, sampleSize) : this.ticks);
         this.configure();
@@ -2169,6 +2180,11 @@ class Scale extends Element {
         const isHorizontal = this.isHorizontal();
         const ticks = this.ticks;
         const ticksLength = ticks.length + (offset ? 1 : 0);
+        const generatedTicks = this._generatedTicks || ticks;
+        const generatedIndices = offset && ticks.length && generatedTicks.length > ticks.length ? findTicks(ticks, generatedTicks) : [];
+        const useGeneratedTicks = generatedIndices.length > 0;
+        const gridTickCount = useGeneratedTicks ? generatedTicks.length : ticks.length;
+        const getTickPixel = useGeneratedTicks ? (index)=>this.getPixelForValue(generatedTicks[index].value) : (index)=>this.getPixelForTick(index);
         const tl = getTickMarkLength(grid);
         const items = [];
         const borderOpts = border.setContext(this.getContext());
@@ -2246,7 +2262,8 @@ class Scale extends Element {
             const tickColor = optsAtIndex.tickColor;
             const tickBorderDash = optsAtIndex.tickBorderDash || [];
             const tickBorderDashOffset = optsAtIndex.tickBorderDashOffset;
-            lineValue = getPixelForGridLine(this, i, offset);
+            const gridIndex = useGeneratedTicks ? valueOrDefault(generatedIndices[i], gridTickCount) : i;
+            lineValue = getPixelForGridLine(this, gridIndex, offset, gridTickCount, getTickPixel);
             if (lineValue === undefined) {
                 continue;
             }
@@ -5172,6 +5189,7 @@ function createProxyAndListen(chart, type, listener) {
         if (!canvas[EXPANDO_KEY]) {
             return false;
         }
+        canvas.width = 0;
         const initial = canvas[EXPANDO_KEY].initial;
         [
             'height',
@@ -5188,7 +5206,6 @@ function createProxyAndListen(chart, type, listener) {
         Object.keys(style).forEach((key)=>{
             canvas.style[key] = style[key];
         });
-        canvas.width = canvas.width;
         delete canvas[EXPANDO_KEY];
         return true;
     }
@@ -10951,6 +10968,7 @@ class CategoryScale extends Scale {
          this._startValue = undefined;
         this._valueRange = 0;
          this._labels = undefined;
+         this._ticksAreSlots = true;
     }
     init(scaleOptions) {
         this._labels = undefined;
