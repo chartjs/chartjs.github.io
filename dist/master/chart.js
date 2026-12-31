@@ -9957,10 +9957,13 @@ function pushOrConcat(base, toPush) {
         element
     };
 }
+function getColorBoxSpace(options) {
+    return options.boxWidth + 2 + options.boxPadding;
+}
  function getTooltipSize(tooltip, options) {
     const ctx = tooltip.chart.ctx;
     const { body, footer, title } = tooltip;
-    const { boxWidth, boxHeight } = options;
+    const { boxHeight } = options;
     const bodyFont = toFont(options.bodyFont);
     const titleFont = toFont(options.titleFont);
     const footerFont = toFont(options.footerFont);
@@ -9991,7 +9994,7 @@ function pushOrConcat(base, toPush) {
     each(tooltip.title, maxLineWidth);
     ctx.font = bodyFont.string;
     each(tooltip.beforeBody.concat(tooltip.afterBody), maxLineWidth);
-    widthPadding = options.displayColors ? boxWidth + 2 + options.boxPadding : 0;
+    widthPadding = options.displayColors ? getColorBoxSpace(options) : 0;
     each(body, (bodyItem)=>{
         each(bodyItem.before, maxLineWidth);
         each(bodyItem.lines, maxLineWidth);
@@ -10094,7 +10097,7 @@ function alignY(size, yAlign, paddingAndSize) {
 }
 function getAlignedX(tooltip, align, options) {
     const padding = toPadding(options.padding);
-    return align === 'center' ? tooltip.x + tooltip.width / 2 : align === 'right' ? tooltip.x + tooltip.width - padding.right : tooltip.x + padding.left;
+    return align === 'center' ? tooltip.x + (tooltip.width + padding.left - padding.right) / 2 : align === 'right' ? tooltip.x + tooltip.width - padding.right : tooltip.x + padding.left;
 }
  function getBeforeAfterBodyLines(callback) {
     return pushOrConcat([], splitNewlines(callback));
@@ -10517,7 +10520,7 @@ class Tooltip extends Element {
     }
     drawBody(pt, ctx, options) {
         const { body } = this;
-        const { bodySpacing, bodyAlign, displayColors, boxHeight, boxWidth, boxPadding } = options;
+        const { bodySpacing, bodyAlign, displayColors, boxHeight } = options;
         const bodyFont = toFont(options.bodyFont);
         let bodyLineHeight = bodyFont.lineHeight;
         let xLinePadding = 0;
@@ -10534,7 +10537,10 @@ class Tooltip extends Element {
         pt.x = getAlignedX(this, bodyAlignForCalculation, options);
         ctx.fillStyle = options.bodyColor;
         each(this.beforeBody, fillLineOfText);
-        xLinePadding = displayColors && bodyAlignForCalculation !== 'right' ? bodyAlign === 'center' ? boxWidth / 2 + boxPadding : boxWidth + 2 + boxPadding : 0;
+        if (displayColors && bodyAlignForCalculation !== 'right') {
+            const space = getColorBoxSpace(options);
+            xLinePadding = bodyAlign === 'center' ? space / 2 : space;
+        }
         for(i = 0, ilen = body.length; i < ilen; ++i){
             bodyItem = body[i];
             textColor = this.labelTextColors[i];
@@ -11921,8 +11927,8 @@ class RadialLinearScale extends LinearScaleBase {
         }
         if (grid.display) {
             this.ticks.forEach((tick, index)=>{
-                if (index !== 0 || index === 0 && this.min < 0) {
-                    offset = this.getDistanceFromCenterForValue(tick.value);
+                offset = this.getDistanceFromCenterForValue(tick.value);
+                if (offset >= 1) {
                     const context = this.getContext(index);
                     const optsAtIndex = grid.setContext(context);
                     const optsAtIndexBorder = border.setContext(context);
@@ -11968,12 +11974,12 @@ class RadialLinearScale extends LinearScaleBase {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         this.ticks.forEach((tick, index)=>{
-            if (index === 0 && this.min >= 0 && !opts.reverse) {
+            offset = this.getDistanceFromCenterForValue(tick.value);
+            if (offset < 1 && this.min >= 0 && !opts.reverse) {
                 return;
             }
             const optsAtIndex = tickOpts.setContext(this.getContext(index));
             const tickFont = toFont(optsAtIndex.font);
-            offset = this.getDistanceFromCenterForValue(this.ticks[index].value);
             if (optsAtIndex.showLabelBackdrop) {
                 ctx.font = tickFont.string;
                 width = ctx.measureText(tick.label).width;
