@@ -4,7 +4,7 @@
  * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, au as isArray, b7 as defaults, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, x as _hasOwn, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ay as isNumber, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, b0 as toRadians, K as _measureText, c as _alignPixel, a_ as toPadding, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, ai as each, d as _alignStartEnd, H as HALF_PI, a2 as _toLeftRightCenter, J as _lookupByKey, g as _arrayUnique, T as TAU, aW as toDimension, am as formatNumber, a5 as almostEquals, e as _angleBetween, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, au as isArray, b7 as defaults, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, x as _hasOwn, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ay as isNumber, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, b0 as toRadians, c as _alignPixel, a_ as toPadding, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, K as _measureText, ai as each, d as _alignStartEnd, H as HALF_PI, a2 as _toLeftRightCenter, J as _lookupByKey, g as _arrayUnique, T as TAU, aW as toDimension, am as formatNumber, a5 as almostEquals, e as _angleBetween, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -717,7 +717,13 @@ class DatasetController {
         meta.vScale = this.getScaleForId(vid);
     }
     getDataset() {
-        return this.chart.data.datasets[this.index];
+        return this.chart.data.datasets[this._getDatasetIndex()];
+    }
+ _getDatasetIndex() {
+        const { datasets } = this.chart.data;
+        const dataset = this._cachedMeta._dataset;
+        const moved = datasets[this.index] !== dataset && datasets.includes(dataset);
+        return moved ? datasets.indexOf(dataset) : this.index;
     }
     getMeta() {
         return this.chart.getDatasetMeta(this.index);
@@ -1047,8 +1053,9 @@ class DatasetController {
         } else {
             context = this.$context || (this.$context = createDatasetContext(this.chart.getContext(), this.index));
             context.dataset = dataset;
-            context.index = context.datasetIndex = this.index;
         }
+        const datasetContext = this.$context;
+        datasetContext.index = datasetContext.datasetIndex = this._getDatasetIndex();
         context.active = !!active;
         context.mode = mode;
         return context;
@@ -1156,6 +1163,9 @@ class DatasetController {
     }
  _setStyle(element, index, mode, active) {
         element.active = active;
+        if (!active && !this.chart.data.datasets.includes(this._cachedMeta._dataset)) {
+            return;
+        }
         const options = this.getStyle(index, active);
         this._resolveAnimations(index, mode, active).update(element, {
             options: !active && this.getSharedOptions(options) || options
@@ -1544,6 +1554,31 @@ function getPixelLimit(endPixel) {
             gc.splice(0, gcLen);
         }
     });
+}
+function measureLabel(ctx, caches, label, font) {
+    const { string, lineHeight } = font;
+    ctx.font = string;
+    const cache = caches[string] = caches[string] || {
+        data: {},
+        gc: []
+    };
+    let width = 0;
+    let height = 0;
+    if (isArray(label)) {
+        for (const line of label){
+            if (!isNullOrUndef(line) && !isArray(line)) {
+                width = _measureText(ctx, cache.data, cache.gc, width,  line);
+                height += lineHeight;
+            }
+        }
+    } else if (!isNullOrUndef(label)) {
+        width = _measureText(ctx, cache.data, cache.gc, width, label);
+        height = lineHeight;
+    }
+    return {
+        width,
+        height
+    };
 }
  function getTickMarkLength(options) {
     return options.drawTicks ? options.tickLength : 0;
@@ -2078,29 +2113,10 @@ class Scale extends Element {
         const increment = Math.floor(length / getTicksLimit(length, maxTicksLimit));
         let widestLabelSize = 0;
         let highestLabelSize = 0;
-        let i, j, jlen, label, tickFont, fontString, cache, lineHeight, width, height, nestedLabel;
-        for(i = 0; i < length; i += increment){
-            label = ticks[i].label;
-            tickFont = this._resolveTickFontOptions(i);
-            ctx.font = fontString = tickFont.string;
-            cache = caches[fontString] = caches[fontString] || {
-                data: {},
-                gc: []
-            };
-            lineHeight = tickFont.lineHeight;
-            width = height = 0;
-            if (!isNullOrUndef(label) && !isArray(label)) {
-                width = _measureText(ctx, cache.data, cache.gc, width, label);
-                height = lineHeight;
-            } else if (isArray(label)) {
-                for(j = 0, jlen = label.length; j < jlen; ++j){
-                    nestedLabel =  label[j];
-                    if (!isNullOrUndef(nestedLabel) && !isArray(nestedLabel)) {
-                        width = _measureText(ctx, cache.data, cache.gc, width, nestedLabel);
-                        height += lineHeight;
-                    }
-                }
-            }
+        for(let i = 0; i < length; i += increment){
+            const label = ticks[i].label;
+            const tickFont = this._resolveTickFontOptions(i);
+            const { width, height } = measureLabel(ctx, caches, label, tickFont);
             widths.push(width);
             heights.push(height);
             widestLabelSize = Math.max(width, widestLabelSize);
@@ -2117,9 +2133,7 @@ class Scale extends Element {
             first: valueAt(0),
             last: valueAt(length - 1),
             widest: valueAt(widest),
-            highest: valueAt(highest),
-            widths,
-            heights
+            highest: valueAt(highest)
         };
     }
  getLabelForValue(value) {
@@ -2421,8 +2435,7 @@ class Scale extends Element {
             let backdrop;
             if (optsAtIndex.showLabelBackdrop) {
                 const labelPadding = toPadding(optsAtIndex.backdropPadding);
-                const height = labelSizes.heights[i];
-                const width = labelSizes.widths[i];
+                const { height, width } = measureLabel(this.ctx, this._longestTextCache, label, font);
                 let top = textOffset - labelPadding.top;
                 let left = 0 - labelPadding.left;
                 switch(textBaseline){
@@ -6014,18 +6027,27 @@ const getChart = (key)=>{
     const canvas = getCanvas(key);
     return Object.values(instances).filter((c)=>c.canvas === canvas).pop();
 };
+ function getActiveMeta(chart, { datasetIndex, index, element }) {
+    const metasets = chart._metasets;
+    const meta = metasets[datasetIndex];
+    if (meta && meta.data[index] === element) {
+        return meta;
+    }
+    return metasets.find((m)=>m && m.data.includes(element)) || meta;
+}
  function deactivateMoved(chart, active, lastActive) {
     const elements = new Set(active.map(({ element })=>element));
-    for (const { datasetIndex, element } of lastActive){
+    for (const item of lastActive){
+        const { datasetIndex, element } = item;
         if (!element || !element.active || elements.has(element)) {
             continue;
         }
-        const { controller, data } = chart.getDatasetMeta(datasetIndex);
-        const index = data.indexOf(element);
+        const meta = getActiveMeta(chart, item);
+        const index = meta ? meta.data.indexOf(element) : -1;
         if (index === -1) {
             element.active = false;
         } else {
-            controller.removeHoverStyle(element, datasetIndex, index);
+            meta.controller.removeHoverStyle(element, datasetIndex, index);
         }
     }
 }
@@ -6419,8 +6441,11 @@ class Chart {
             }
             if (item.datasetIndex !== datasetIndex) {
                 datasetIndex = item.datasetIndex;
-                dropped.add(datasetIndex);
-                controller = this.data.datasets[datasetIndex] && this.getDatasetMeta(datasetIndex).controller;
+                const meta = getActiveMeta(this, item);
+                controller = meta && meta.controller;
+                if (meta) {
+                    dropped.add(meta.index);
+                }
             }
             if (controller) {
                 controller._clearHoverStyle(item.element, item.index);
@@ -6859,18 +6884,17 @@ class Chart {
     }
     updateHoverStyle(items, mode, enabled) {
         const prefix = enabled ? 'set' : 'remove';
-        let meta, item, i, ilen;
-        if (mode === 'dataset') {
-            meta = this.getDatasetMeta(items[0].datasetIndex);
-            meta.controller['_' + prefix + 'DatasetHoverStyle']();
-        }
-        for(i = 0, ilen = items.length; i < ilen; ++i){
-            item = items[i];
-            const controller = item && this.getDatasetMeta(item.datasetIndex).controller;
-            if (controller) {
-                controller[prefix + 'HoverStyle'](item.element, item.datasetIndex, item.index);
+        items.forEach((item, i)=>{
+            const meta = item && getActiveMeta(this, item);
+            const controller = meta && meta.controller;
+            if (!controller) {
+                return;
             }
-        }
+            if (mode === 'dataset' && i === 0) {
+                controller['_' + prefix + 'DatasetHoverStyle']();
+            }
+            controller[prefix + 'HoverStyle'](item.element, item.datasetIndex, item.index);
+        });
     }
  getActiveElements() {
         return this._active || [];
