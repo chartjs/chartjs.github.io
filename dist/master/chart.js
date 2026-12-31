@@ -8972,7 +8972,7 @@ var index = {
                     index: i,
                     fill: _decodeFill(line, i, count),
                     chart,
-                    axis: meta.controller.options.indexAxis,
+                    axis: meta.indexAxis,
                     scale: meta.vScale,
                     line
                 };
