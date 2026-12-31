@@ -9464,7 +9464,9 @@ class Legend extends Element {
         ctx.strokeStyle = titleOpts.color;
         ctx.fillStyle = titleOpts.color;
         ctx.font = titleFont.string;
+        overrideTextDirection(ctx, opts.textDirection);
         renderText(ctx, titleOpts.text, x, y, titleFont);
+        restoreTextDirection(ctx);
     }
  _computeTitleHeight() {
         const titleOpts = this.options.title;
