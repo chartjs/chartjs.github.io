@@ -8128,6 +8128,27 @@ function lttbDecimation(data, start, count, availableWidth, options) {
     decimated[sampledIndex++] = data[endIndex];
     return decimated;
 }
+ function addInterval(decimated, data, { startIndex, minIndex, maxIndex, lastIndex, avgX }) {
+    if (!isNullOrUndef(minIndex) && !isNullOrUndef(maxIndex)) {
+        const intermediateIndex1 = Math.min(minIndex, maxIndex);
+        const intermediateIndex2 = Math.max(minIndex, maxIndex);
+        if (intermediateIndex1 !== startIndex && intermediateIndex1 !== lastIndex) {
+            decimated.push({
+                ...data[intermediateIndex1],
+                x: avgX
+            });
+        }
+        if (intermediateIndex2 !== intermediateIndex1 && intermediateIndex2 !== startIndex && intermediateIndex2 !== lastIndex) {
+            decimated.push({
+                ...data[intermediateIndex2],
+                x: avgX
+            });
+        }
+    }
+    if (lastIndex !== startIndex) {
+        decimated.push(data[lastIndex]);
+    }
+}
 function minMaxDecimation(data, start, count, availableWidth) {
     let avgX = 0;
     let countX = 0;
@@ -8157,25 +8178,14 @@ function minMaxDecimation(data, start, count, availableWidth) {
             }
             avgX = (countX * avgX + point.x) / ++countX;
         } else {
-            const lastIndex = i - 1;
-            if (!isNullOrUndef(minIndex) && !isNullOrUndef(maxIndex)) {
-                const intermediateIndex1 = Math.min(minIndex, maxIndex);
-                const intermediateIndex2 = Math.max(minIndex, maxIndex);
-                if (intermediateIndex1 !== startIndex && intermediateIndex1 !== lastIndex) {
-                    decimated.push({
-                        ...data[intermediateIndex1],
-                        x: avgX
-                    });
-                }
-                if (intermediateIndex2 !== intermediateIndex1 && intermediateIndex2 !== startIndex && intermediateIndex2 !== lastIndex) {
-                    decimated.push({
-                        ...data[intermediateIndex2],
-                        x: avgX
-                    });
-                }
-            }
-            if (i > 0 && lastIndex !== startIndex) {
-                decimated.push(data[lastIndex]);
+            if (i > 0) {
+                addInterval(decimated, data, {
+                    startIndex,
+                    minIndex,
+                    maxIndex,
+                    lastIndex: i - 1,
+                    avgX
+                });
             }
             decimated.push(point);
             prevX = truncX;
@@ -8189,6 +8199,13 @@ function minMaxDecimation(data, start, count, availableWidth) {
             }
         }
     }
+    addInterval(decimated, data, {
+        startIndex,
+        minIndex,
+        maxIndex,
+        lastIndex: endIndex,
+        avgX
+    });
     return decimated;
 }
 function cleanDecimatedDataset(dataset) {
