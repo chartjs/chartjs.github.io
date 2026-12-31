@@ -4473,7 +4473,7 @@ function getAreaCenter(element, area, useFinalPosition) {
         }
         if (!includeInvisible) {
             const areaCenter = getAreaCenter(element, chart.chartArea, useFinalPosition);
-            const visible = areaCenter === undefined ? _isPointInArea(element, chart.chartArea, 0) : areaCenter !== null;
+            const visible = areaCenter === undefined ? _isPointInArea(element, chart.chartArea, 0) || _isPointInArea(element.getCenterPoint(useFinalPosition), chart.chartArea, 0) : areaCenter !== null;
             if (!visible) {
                 return;
             }
