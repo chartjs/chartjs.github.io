@@ -515,12 +515,16 @@ function applyStack(stack, value, dsIndex, options = {}) {
         return data[index];
     }
     const point = controller._data[index];
-    return point && point[valueAxisKey(controller._cachedMeta)];
+    const meta = controller._cachedMeta;
+    return meta.iScale === meta.vScale ? point : point && point[valueAxisKey(meta)];
 }
  function valueAxisKey(meta) {
     return meta.vScale.axis === 'x' ? 'x' : 'y';
 }
 function convertObjectDataToArray(data, meta) {
+    if (meta.iScale === meta.vScale) {
+        return Object.values(data);
+    }
     const iAxisKey = meta.iScale.axis === 'x' ? 'x' : 'y';
     const vAxisKey = valueAxisKey(meta);
     const keys = Object.keys(data);
@@ -3616,7 +3620,7 @@ class DoughnutController extends DatasetController {
     }
     linkScales() {}
  parse(start, count) {
-        const data = this.getDataset().data;
+        const data = this._data;
         const meta = this._cachedMeta;
         if (this._parsing === false) {
             meta._parsed = data;
@@ -7986,12 +7990,15 @@ function colorizeDefaultDataset(dataset, i) {
     dataset.backgroundColor = getBackgroundColor(i);
     return ++i;
 }
+function getArcColors({ data }, getColor) {
+    return Array.prototype.map.call(isObject(data) ? Object.values(data) : data, getColor);
+}
 function colorizeDoughnutDataset(dataset, i) {
-    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBorderColor(i++));
+    dataset.backgroundColor = getArcColors(dataset, ()=>getBorderColor(i++));
     return i;
 }
 function colorizePolarAreaDataset(dataset, i) {
-    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBackgroundColor(i++));
+    dataset.backgroundColor = getArcColors(dataset, ()=>getBackgroundColor(i++));
     return i;
 }
 function getColorizer(chart) {
