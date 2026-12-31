@@ -807,14 +807,14 @@ class DatasetController {
     }
  parse(start, count) {
         const { _cachedMeta: meta, _data: data } = this;
-        const { iScale, _stacked } = meta;
+        const { iScale, vScale, _stacked } = meta;
         const iAxis = iScale.axis;
         let sorted = start === 0 && count === data.length ? true : meta._sorted;
         let prev = start > 0 && meta._parsed[start - 1];
         let i, cur, parsed;
         if (this._parsing === false) {
             meta._parsed = data;
-            meta._sorted = true;
+            meta._sorted = iScale !== vScale;
             parsed = data;
         } else {
             const sample = isNullOrUndef(data[start]) ? data.find((value)=>!isNullOrUndef(value)) : data[start];
