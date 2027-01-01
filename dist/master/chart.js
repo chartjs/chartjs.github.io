@@ -6766,7 +6766,14 @@ class Chart {
             anims.update(meta, {
                 visible
             });
-            this.update((ctx)=>ctx.datasetIndex === datasetIndex ? mode : undefined);
+            this.update(({ datasetIndex: index })=>{
+                if (index === datasetIndex) {
+                    return mode;
+                }
+                const other = this.getDatasetMeta(index);
+                const animation = other.$animations && other.$animations.visible;
+                return !other.visible && animation && animation.active() ? 'hide' : undefined;
+            });
         }
     }
     hide(datasetIndex, dataIndex) {
@@ -12514,7 +12521,10 @@ class TimeScale extends Scale {
         }
         const labels = this.getLabels();
         for(i = 0, ilen = labels.length; i < ilen; ++i){
-            timestamps.push(parse(this, labels[i]));
+            const timestamp = parse(this, labels[i]);
+            if (isNumberFinite(timestamp)) {
+                timestamps.push(timestamp);
+            }
         }
         return this._cache.labels = this._normalized ? timestamps : this.normalize(timestamps);
     }
@@ -12557,7 +12567,7 @@ class TimeSeriesScale extends TimeScale {
         const table = this._table = this.buildLookupTable(timestamps);
         this._minPos = interpolate(table, this.min);
         this._tableRange = interpolate(table, this.max) - this._minPos;
-        super.initOffsets(timestamps.filter((t)=>t !== null));
+        super.initOffsets(timestamps);
     }
  buildLookupTable(timestamps) {
         const { min, max } = this;
