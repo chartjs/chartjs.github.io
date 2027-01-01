@@ -3245,12 +3245,17 @@ class BarController extends DatasetController {
         }
         const barThickness = opts.barThickness;
         const min = barThickness || computeMinSampleSize(meta);
+        const { xAxisID, yAxisID } = this.getDataset();
+        const axisID = meta.indexAxis === 'x' ? xAxisID : yAxisID;
         return {
             min,
             pixels,
             start: iScale._startPixel,
             end: iScale._endPixel,
             stackCount: this._getStackCount(),
+            stackIndex: this._getStackIndex(this.index, meta.stack),
+            axisCount: this._getAxisCount(),
+            axisIndex: this._getAxis().indexOf(valueOrDefault(axisID, this.getFirstScaleIdForIndexAxis())),
             scale: iScale,
             grouped: opts.grouped,
             ratio: barThickness ? 1 : opts.categoryPercentage * opts.barPercentage
@@ -3334,13 +3339,11 @@ class BarController extends DatasetController {
         const skipNull = options.skipNull;
         const maxBarThickness = valueOrDefault(options.maxBarThickness, Infinity);
         let center, size;
-        const axisCount = this._getAxisCount();
         if (ruler.grouped) {
+            const { axisCount, axisIndex } = ruler;
             const stackCount = skipNull ? this._getStackCount(index) : ruler.stackCount;
             const range = options.barThickness === 'flex' ? computeFlexCategoryTraits(index, ruler, options, stackCount * axisCount) : computeFitCategoryTraits(index, ruler, options, stackCount * axisCount);
-            const axisID = this._cachedMeta.indexAxis === 'x' ? this.getDataset().xAxisID : this.getDataset().yAxisID;
-            const axisNumber = this._getAxis().indexOf(valueOrDefault(axisID, this.getFirstScaleIdForIndexAxis()));
-            const stackIndex = this._getStackIndex(this.index, this._cachedMeta.stack, skipNull ? index : undefined) + axisNumber;
+            const stackIndex = axisIndex + (skipNull ? this._getStackIndex(this.index, this._cachedMeta.stack, index) : ruler.stackIndex);
             center = range.start + range.chunk * stackIndex + range.chunk / 2;
             size = Math.min(maxBarThickness, range.chunk * range.ratio);
         } else if (options.barThickness === 'flex') {
@@ -6159,8 +6162,7 @@ class Chart {
             return;
         }
         instances[this.id] = this;
-        animator.listen(this, 'complete', onAnimationsComplete);
-        animator.listen(this, 'progress', onAnimationProgress);
+        this._listenAnimations();
         this._initialize();
         if (this.attached) {
             this.update();
@@ -6792,6 +6794,10 @@ class Chart {
         }
         delete this._metasets[datasetIndex];
     }
+ _listenAnimations() {
+        animator.listen(this, 'complete', onAnimationsComplete);
+        animator.listen(this, 'progress', onAnimationProgress);
+    }
     _stop() {
         let i, ilen;
         this.stop();
@@ -6875,6 +6881,7 @@ class Chart {
             _remove('resize', listener);
             this._stop();
             this._resize(0, 0);
+            this._listenAnimations();
             _add('attach', attached);
         };
         if (platform.isAttached(this.canvas)) {
