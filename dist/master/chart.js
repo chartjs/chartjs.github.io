@@ -2870,6 +2870,9 @@ function getAllScaleValues(scale, type) {
     const values = getAllScaleValues(scale, meta.type);
     const limit = getPixelLimit(scale._endPixel);
     let min = scale._length;
+    if (scale.type === 'category' && scale.max > scale.min) {
+        min = Math.abs(scale.getPixelForValue(scale.min + 1) - scale.getPixelForValue(scale.min)) || min;
+    }
     let i, ilen, curr, prev;
     const updateMinAndPrev = ()=>{
         if (curr === limit || curr === -32768) {
@@ -8313,7 +8316,7 @@ function getStartAndCountOfVisiblePointsSimplified(meta, points) {
         start = _limitValue(_lookupByKey(points, iScale.axis, min).lo, 0, pointCount - 1);
     }
     if (maxDefined) {
-        count = _limitValue(_lookupByKey(points, iScale.axis, max).hi + 1, start, pointCount) - start;
+        count = _limitValue(_lookupByKey(points, iScale.axis, max, true).hi + 1, start, pointCount) - start;
     } else {
         count = pointCount - start;
     }
