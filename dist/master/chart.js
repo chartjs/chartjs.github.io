@@ -1568,7 +1568,7 @@ function measureLabel(ctx, caches, label, font) {
     const { string, lineHeight } = font;
     ctx.font = string;
     const cache = caches[string] = caches[string] || {
-        data: {},
+        data: Object.create(null),
         gc: []
     };
     let width = 0;
