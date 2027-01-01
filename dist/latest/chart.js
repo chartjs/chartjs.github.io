@@ -1,10 +1,10 @@
 /*!
- * Chart.js v4.6.4
+ * Chart.js v4.6.5
  * https://www.chartjs.org
- * (c) 2026 Chart.js Contributors
+ * (c) 2027 Chart.js Contributors
  * Released under the MIT License
  */
-import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, b7 as defaults, au as isArray, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, aM as resolveObjectKey, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ax as isNullOrUndef, J as _lookupByKey, g as _arrayUnique, b0 as toRadians, T as TAU, a$ as toPercentage, aW as toDimension, am as formatNumber, e as _angleBetween, H as HALF_PI, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, ay as isNumber, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, a_ as toPadding, ai as each, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, K as _measureText, y as _int16Range, c as _alignPixel, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, d as _alignStartEnd, a2 as _toLeftRightCenter, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, x as _hasOwn, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, af as distanceBetweenPoints, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a5 as almostEquals, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
+import { aK as requestAnimFrame, aL as resolve, aj as effects, ab as color, az as isObject, au as isArray, b7 as defaults, r as _descriptors, aw as isFunction, b6 as valueOrDefault, b5 as unlistenArrayEvents, aB as listenArrayEvents, ax as isNullOrUndef, aM as resolveObjectKey, x as _hasOwn, av as isNumberFinite, ae as defined, aQ as sign, ac as createContext, ay as isNumber, t as _factorize, ak as finiteOrDefault, a7 as callback, _ as _addGrace, E as _limitValue, aV as toDegrees, b0 as toRadians, c as _alignPixel, a_ as toPadding, a9 as clipArea, aJ as renderText, b4 as unclipArea, aX as toFont, K as _measureText, ai as each, d as _alignStartEnd, H as HALF_PI, a2 as _toLeftRightCenter, J as _lookupByKey, g as _arrayUnique, T as TAU, aW as toDimension, am as formatNumber, a5 as almostEquals, e as _angleBetween, P as PI, w as _getStartAndCountOfVisiblePoints, X as _scaleRangesChanged, O as _parseObjectDataRadialScale, ar as getRelativePosition, W as _rlookupByKey, C as _isPointInArea, an as getAngleFromPoint, aq as getMaximumSize, v as _getParentNode, aI as readUsedSize, aU as throttled, aT as supportsEventListenerOptions, B as _isDomSupported, b8 as overrides, aD as merge, m as _capitalize, b9 as descriptors, h as _attachContext, aE as mergeIf, o as _createResolver, D as _isRadialScale, b3 as uid, ad as debounce, aO as retinaScale, a8 as clearCanvas, aP as setsEqual, ao as getDatasetClipArea, s as _elementsEqual, A as _isClickEvent, U as _pointerOwnsActive, af as distanceBetweenPoints, z as _isBetween, N as _normalizeAngle, V as _readValueToProps, a3 as _updateBezierControlPoints, n as _computeSegments, l as _boundSegments, $ as _steppedInterpolation, j as _bezierInterpolation, S as _pointInLine, a0 as _steppedLineTo, i as _bezierCurveTo, ag as drawPoint, a4 as addRoundedRectPath, b1 as toTRBL, b2 as toTRBLCorners, ba as getRoutes, k as _boundSegment, as as getRtlAdapter, aH as overrideTextDirection, aN as restoreTextDirection, ah as drawPointLegend, a1 as _textX, aG as noop, Y as _setMinAndMaxByKey, aF as niceNum, p as _decimalPlaces, a6 as almostWhole, bb as Ticks, aC as log10, F as _longestText, u as _filterBetween, G as _lookup } from './chunks/helpers.dataset.js';
 import '@kurkle/color';
 
 class Animator {
@@ -29,7 +29,7 @@ class Animator {
             return;
         }
         this._running = true;
-        this._request = requestAnimFrame.call(window, ()=>{
+        this._request = requestAnimFrame(()=>{
             this._update();
             this._request = null;
             if (this._running) {
@@ -69,8 +69,15 @@ class Animator {
                 anims.running = false;
                 this._notify(chart, anims, date, 'complete');
                 anims.initial = false;
+                const size = chart._resizeBeforeDraw;
+                if (size && chart.ctx) {
+                    chart._resizeBeforeDraw = null;
+                    chart.resize(size.width, size.height);
+                }
             }
-            remaining += items.length;
+        });
+        this._charts.forEach(({ running, items })=>{
+            remaining += running ? items.length : 0;
         });
         this._lastDate = date;
         if (remaining === 0) {
@@ -255,12 +262,23 @@ class Animation {
      _notify(resolved) {
         const method = resolved ? 'res' : 'rej';
         const promises = this._promises || [];
+        this._promises = undefined;
         for(let i = 0; i < promises.length; i++){
             promises[i][method]();
         }
     }
 }
 
+const animationOptions = ()=>isObject(defaults.animation) ? [
+        'delay',
+        'duration',
+        'easing',
+        'fn',
+        'from',
+        'loop',
+        'to',
+        'type'
+    ] : [];
 class Animations {
     constructor(chart, config){
         this._chart = chart;
@@ -271,7 +289,7 @@ class Animations {
         if (!isObject(config)) {
             return;
         }
-        const animationOptions = Object.keys(defaults.animation);
+        const options = animationOptions();
         const animatedProps = this._properties;
         Object.getOwnPropertyNames(config).forEach((key)=>{
             const cfg = config[key];
@@ -279,7 +297,7 @@ class Animations {
                 return;
             }
             const resolved = {};
-            for (const option of animationOptions){
+            for (const option of options){
                 resolved[option] = cfg[option];
             }
             (isArray(cfg.properties) && cfg.properties || [
@@ -370,7 +388,7 @@ class Animations {
     }
     const configDescriptors = _descriptors( config, descriptors);
     const options = [
-        ...Object.keys(defaults.animation),
+        ...animationOptions(),
         'properties'
     ];
     for (const key of Object.getOwnPropertyNames(config)){
@@ -496,10 +514,24 @@ function applyStack(stack, value, dsIndex, options = {}) {
     }
     return value;
 }
+ function getRaw(controller, index) {
+    const data = controller.getDataset().data;
+    if (data === controller._data || !isObject(data)) {
+        return data[index];
+    }
+    const point = controller._data[index];
+    const meta = controller._cachedMeta;
+    return meta.iScale === meta.vScale ? point : point && point[valueAxisKey(meta)];
+}
+ function valueAxisKey(meta) {
+    return meta.vScale.axis === 'x' ? 'x' : 'y';
+}
 function convertObjectDataToArray(data, meta) {
-    const { iScale, vScale } = meta;
-    const iAxisKey = iScale.axis === 'x' ? 'x' : 'y';
-    const vAxisKey = vScale.axis === 'x' ? 'x' : 'y';
+    if (meta.iScale === meta.vScale) {
+        return Object.values(data);
+    }
+    const iAxisKey = meta.iScale.axis === 'x' ? 'x' : 'y';
+    const vAxisKey = valueAxisKey(meta);
     const keys = Object.keys(data);
     const adata = new Array(keys.length);
     let i, ilen, key;
@@ -541,12 +573,12 @@ function getLastIndexInStack(stack, metas, positive) {
     return null;
 }
 function updateStacks(controller, parsed) {
-    if (!parsed.length) {
+    const { chart, _cachedMeta: meta } = controller;
+    const { iScale, vScale, index: datasetIndex } = meta;
+    if (!parsed.length || !vScale) {
         return;
     }
-    const { chart, _cachedMeta: meta } = controller;
     const stacks = chart._stacks || (chart._stacks = {});
-    const { iScale, vScale, index: datasetIndex } = meta;
     const iAxis = iScale.axis;
     const vAxis = vScale.axis;
     const key = getStackKey(iScale, vScale, meta);
@@ -694,7 +726,13 @@ class DatasetController {
         meta.vScale = this.getScaleForId(vid);
     }
     getDataset() {
-        return this.chart.data.datasets[this.index];
+        return this.chart.data.datasets[this._getDatasetIndex()];
+    }
+ _getDatasetIndex() {
+        const { datasets } = this.chart.data;
+        const dataset = this._cachedMeta._dataset;
+        const moved = datasets[this.index] !== dataset && datasets.includes(dataset);
+        return moved ? datasets.indexOf(dataset) : this.index;
     }
     getMeta() {
         return this.chart.getDatasetMeta(this.index);
@@ -774,19 +812,20 @@ class DatasetController {
     }
  parse(start, count) {
         const { _cachedMeta: meta, _data: data } = this;
-        const { iScale, _stacked } = meta;
+        const { iScale, vScale, _stacked } = meta;
         const iAxis = iScale.axis;
         let sorted = start === 0 && count === data.length ? true : meta._sorted;
         let prev = start > 0 && meta._parsed[start - 1];
         let i, cur, parsed;
         if (this._parsing === false) {
             meta._parsed = data;
-            meta._sorted = true;
+            meta._sorted = iScale !== vScale;
             parsed = data;
         } else {
-            if (isArray(data[start])) {
+            const sample = isNullOrUndef(data[start]) ? data.find((value)=>!isNullOrUndef(value)) : data[start];
+            if (isArray(sample)) {
                 parsed = this.parseArrayData(meta, data, start, count);
-            } else if (isObject(data[start])) {
+            } else if (isObject(sample)) {
                 parsed = this.parseObjectData(meta, data, start, count);
             } else {
                 parsed = this.parsePrimitiveData(meta, data, start, count);
@@ -833,7 +872,7 @@ class DatasetController {
         let i, ilen, index, item;
         for(i = 0, ilen = count; i < ilen; ++i){
             index = i + start;
-            item = data[index];
+            item = data[index] || [];
             parsed[i] = {
                 x: xScale.parse(item[0], index),
                 y: yScale.parse(item[1], index)
@@ -923,6 +962,23 @@ class DatasetController {
         }
         return range;
     }
+ _hasParsedZero(scale) {
+        if (this._parsing === false) {
+            return false;
+        }
+        const { _parsed } = this._cachedMeta;
+        const axis = scale.axis;
+        const otherScale = this._getOtherScale(scale);
+        const { min: otherMin, max: otherMax } = getUserBounds(otherScale);
+        for(let i = 0, ilen = _parsed.length; i < ilen; ++i){
+            const parsed = _parsed[i];
+            const otherValue = parsed[otherScale.axis];
+            if (parsed[axis] === undefined && _hasOwn(parsed, axis) && !(otherMin > otherValue || otherMax < otherValue)) {
+                return true;
+            }
+        }
+        return false;
+    }
     getAllParsedValues(scale) {
         const parsed = this._cachedMeta._parsed;
         const values = [];
@@ -1001,13 +1057,14 @@ class DatasetController {
             const element = this._cachedMeta.data[index];
             context = element.$context || (element.$context = createDataContext(this.getContext(), index, element));
             context.parsed = this.getParsed(index);
-            context.raw = dataset.data[index];
+            context.raw = getRaw(this, index);
             context.index = context.dataIndex = index;
         } else {
             context = this.$context || (this.$context = createDatasetContext(this.chart.getContext(), this.index));
             context.dataset = dataset;
-            context.index = context.datasetIndex = this.index;
         }
+        const datasetContext = this.$context;
+        datasetContext.index = datasetContext.datasetIndex = this._getDatasetIndex();
         context.active = !!active;
         context.mode = mode;
         return context;
@@ -1115,6 +1172,9 @@ class DatasetController {
     }
  _setStyle(element, index, mode, active) {
         element.active = active;
+        if (!active && !this.chart.data.datasets.includes(this._cachedMeta._dataset)) {
+            return;
+        }
         const options = this.getStyle(index, active);
         this._resolveAnimations(index, mode, active).update(element, {
             options: !active && this.getSharedOptions(options) || options
@@ -1241,14 +1301,14 @@ class DatasetController {
         const count = arguments.length;
         this._sync([
             '_insertElements',
-            this.getDataset().data.length - count,
+            this._data.length - count,
             count
         ]);
     }
     _onDataPop() {
         this._sync([
             '_removeElements',
-            this.getDataset().data.length,
+            this._data.length,
             1
         ]);
     }
@@ -1282,6 +1342,1482 @@ class DatasetController {
             0,
             arguments.length
         ]);
+    }
+}
+
+class Element {
+    static defaults = {};
+    static defaultRoutes = undefined;
+    x;
+    y;
+    active = false;
+    options;
+    $animations;
+    tooltipPosition(useFinalPosition) {
+        const { x, y } = this.getProps([
+            'x',
+            'y'
+        ], useFinalPosition);
+        return {
+            x,
+            y
+        };
+    }
+    hasValue() {
+        return isNumber(this.x) && isNumber(this.y);
+    }
+    getProps(props, final) {
+        const anims = this.$animations;
+        if (!final || !anims) {
+            return this;
+        }
+        const ret = {};
+        props.forEach((prop)=>{
+            ret[prop] = anims[prop] && anims[prop].active() ? anims[prop]._to : this[prop];
+        });
+        return ret;
+    }
+}
+
+function autoSkip(scale, ticks) {
+    const tickOpts = scale.options.ticks;
+    const determinedMaxTicks = determineMaxTicks(scale, ticks);
+    const ticksLimit = Math.min(tickOpts.maxTicksLimit || determinedMaxTicks, determinedMaxTicks);
+    const majorIndices = tickOpts.major.enabled ? getMajorIndices(ticks) : [];
+    const numMajorIndices = majorIndices.length;
+    const newTicks = [];
+    if (numMajorIndices > ticksLimit) {
+        skipMajors(ticks, newTicks, majorIndices, numMajorIndices / ticksLimit);
+        return newTicks;
+    }
+    const step = Math.ceil(calculateSpacing(majorIndices, ticks, ticksLimit));
+    if (numMajorIndices === 0) {
+        skip((i)=>newTicks.push(ticks[i]), step, 0, ticks.length - 1);
+        return newTicks;
+    }
+    if (isDescending(ticks)) {
+        const lastIndex = ticks.length - 1;
+        mirror(majorIndices, ticks.length);
+        keepFromMajors(ticks.length, majorIndices, step, (i)=>newTicks.push(ticks[lastIndex - i]));
+        return newTicks.reverse();
+    }
+    keepFromMajors(ticks.length, majorIndices, step, (i)=>newTicks.push(ticks[i]));
+    return newTicks;
+}
+ function keepFromMajors(count, majorIndices, step, keep) {
+    const numMajorIndices = majorIndices.length;
+    const first = majorIndices[0];
+    const last = majorIndices[numMajorIndices - 1];
+    const avgMajorSpacing = numMajorIndices > 1 ? Math.round((last - first) / (numMajorIndices - 1)) : null;
+    const headStart = avgMajorSpacing === null ? 0 : Math.max(first - avgMajorSpacing, 0);
+    const tailEnd = avgMajorSpacing === null ? count - 1 : last + avgMajorSpacing - step;
+    skip(keep, step, first - Math.floor((first - headStart) / step) * step, first - step);
+    for(let i = 0; i < numMajorIndices; i++){
+        const end = i < numMajorIndices - 1 ? majorIndices[i + 1] - step : tailEnd;
+        skip(keep, step, majorIndices[i], Math.min(Math.max(end, majorIndices[i]), count - 1));
+    }
+}
+ function mirror(indices, length) {
+    indices.reverse();
+    for(let i = 0; i < indices.length; i++){
+        indices[i] = length - 1 - indices[i];
+    }
+}
+ function isDescending(ticks) {
+    const first = ticks[0].value;
+    const last = ticks[ticks.length - 1].value;
+    return typeof first === 'number' && typeof last === 'number' && first > last;
+}
+ function determineMaxTicks(scale, ticks) {
+    const offset = scale.options.offset;
+    const tickLength = scale._tickSize();
+    const maxScale = scale._length / tickLength + (offset ? 0 : 1);
+    const maxChart = scale._maxLength / tickLength;
+    const maxTicks = Math.floor(Math.min(maxScale, maxChart));
+    const fromValues = countFromValues(scale, ticks, tickLength);
+    return Number.isFinite(fromValues) ? Math.min(maxTicks, fromValues) : maxTicks;
+}
+ function countFromValues(scale, ticks, tickLength) {
+    if (!ticks.length) {
+        return NaN;
+    }
+    const first = toAxis(scale, ticks[0].value);
+    const last = toAxis(scale, ticks[ticks.length - 1].value);
+    const room = Math.abs(last - first) / scale._valueRange * scale._length / tickLength;
+    return Math.floor(room * (1 + 1e-9)) + 1;
+}
+ function toAxis(scale, value) {
+    return scale._valueToAxis ? scale._valueToAxis(value) : +value;
+}
+ function calculateSpacing(majorIndices, ticks, ticksLimit) {
+    const evenMajorSpacing = getEvenSpacing(majorIndices);
+    const spacing = ticks.length / ticksLimit;
+    if (!evenMajorSpacing) {
+        return Math.max(spacing, 1);
+    }
+    for (const factor of _factorize(evenMajorSpacing)){
+        if (factor > spacing) {
+            return factor;
+        }
+    }
+    return Math.max(spacing, 1);
+}
+ function getMajorIndices(ticks) {
+    const result = [];
+    let i, ilen;
+    for(i = 0, ilen = ticks.length; i < ilen; i++){
+        if (ticks[i].major) {
+            result.push(i);
+        }
+    }
+    return result;
+}
+ function skipMajors(ticks, newTicks, majorIndices, spacing) {
+    let count = 0;
+    let next = majorIndices[0];
+    let i;
+    spacing = Math.ceil(spacing);
+    for(i = 0; i < ticks.length; i++){
+        if (i === next) {
+            newTicks.push(ticks[i]);
+            count++;
+            next = majorIndices[count * spacing];
+        }
+    }
+}
+ function skip(keep, step, start, end) {
+    for(let i = start; i <= end; i += step){
+        keep(i);
+    }
+}
+ function getEvenSpacing(arr) {
+    const len = arr.length;
+    let i, diff;
+    if (len < 2) {
+        return false;
+    }
+    for(diff = arr[1] - arr[0], i = 2; i < len; ++i){
+        if (arr[i] - arr[i - 1] !== diff) {
+            return false;
+        }
+    }
+    return diff;
+}
+
+const reverseAlign = (align)=>align === 'left' ? 'right' : align === 'right' ? 'left' : align;
+const offsetFromEdge = (scale, edge, offset)=>edge === 'top' || edge === 'left' ? scale[edge] + offset : scale[edge] - offset;
+const getTicksLimit = (ticksLength, maxTicksLimit)=>Math.min(maxTicksLimit || ticksLength, ticksLength);
+function getPixelLimit(endPixel) {
+    return endPixel >= 32767 ? endPixel + 32767 : 32767;
+}
+ function sample(arr, numItems) {
+    const result = [];
+    const increment = arr.length / numItems;
+    const len = arr.length;
+    let i = 0;
+    for(; i < len; i += increment){
+        result.push(arr[Math.floor(i)]);
+    }
+    return result;
+}
+ function findTicks(ticks, generatedTicks) {
+    const indices = [];
+    generatedTicks.forEach((tick, index)=>{
+        if (indices.length < ticks.length && tick.value === ticks[indices.length].value) {
+            indices.push(index);
+        }
+    });
+    return indices.length === ticks.length ? indices : [];
+}
+ function getPixelForGridLine(scale, index, offsetGridLines, length, getTickPixel) {
+    const validIndex = Math.min(index, length - 1);
+    const start = scale._startPixel;
+    const end = scale._endPixel;
+    const epsilon = 1e-6;
+    let lineValue = getTickPixel(validIndex);
+    let offset;
+    if (offsetGridLines) {
+        if (length === 1) {
+            offset = Math.max(lineValue - start, end - lineValue);
+        } else if (index === 0) {
+            offset = (getTickPixel(1) - lineValue) / 2;
+        } else {
+            offset = (lineValue - getTickPixel(validIndex - 1)) / 2;
+        }
+        lineValue += validIndex < index ? offset : -offset;
+        if (lineValue < start - epsilon || lineValue > end + epsilon) {
+            return;
+        }
+    }
+    return lineValue;
+}
+ function garbageCollect(caches, length) {
+    each(caches, (cache)=>{
+        const gc = cache.gc;
+        const gcLen = gc.length / 2;
+        let i;
+        if (gcLen > length) {
+            for(i = 0; i < gcLen; ++i){
+                delete cache.data[gc[i]];
+            }
+            gc.splice(0, gcLen);
+        }
+    });
+}
+function measureLabel(ctx, caches, label, font) {
+    const { string, lineHeight } = font;
+    ctx.font = string;
+    const cache = caches[string] = caches[string] || {
+        data: Object.create(null),
+        gc: []
+    };
+    let width = 0;
+    let height = 0;
+    if (isArray(label)) {
+        for (const line of label){
+            if (!isNullOrUndef(line) && !isArray(line)) {
+                width = _measureText(ctx, cache.data, cache.gc, width,  line);
+                height += lineHeight;
+            }
+        }
+    } else if (!isNullOrUndef(label)) {
+        width = _measureText(ctx, cache.data, cache.gc, width, label);
+        height = lineHeight;
+    }
+    return {
+        width,
+        height
+    };
+}
+ function getTickMarkLength(options) {
+    return options.drawTicks ? options.tickLength : 0;
+}
+ function getTitleHeight(options, fallback) {
+    if (!options.display) {
+        return 0;
+    }
+    const font = toFont(options.font, fallback);
+    const padding = toPadding(options.padding);
+    const lines = isArray(options.text) ? options.text.length : 1;
+    return lines * font.lineHeight + padding.height;
+}
+function createScaleContext(parent, scale) {
+    return createContext(parent, {
+        scale,
+        type: 'scale'
+    });
+}
+function createTickContext(parent, index, tick) {
+    return createContext(parent, {
+        tick,
+        index,
+        type: 'tick'
+    });
+}
+function titleAlign(align, rotation) {
+    const textAlign = _toLeftRightCenter(align);
+    return rotation > 0 ? reverseAlign(textAlign) : textAlign;
+}
+function titleArgs(scale, offset, position, align) {
+    const { top, left, bottom, right, chart } = scale;
+    const { chartArea, scales } = chart;
+    let rotation = 0;
+    let maxWidth, titleX, titleY;
+    const height = bottom - top;
+    const width = right - left;
+    if (scale.isHorizontal()) {
+        titleX = _alignStartEnd(align, left, right);
+        if (isObject(position)) {
+            const positionAxisID = Object.keys(position)[0];
+            const value = position[positionAxisID];
+            titleY = scales[positionAxisID].getPixelForValue(value) + height - offset;
+        } else if (position === 'center') {
+            titleY = (chartArea.bottom + chartArea.top) / 2 + height - offset;
+        } else {
+            titleY = offsetFromEdge(scale, position, offset);
+        }
+        maxWidth = right - left;
+    } else {
+        if (isObject(position)) {
+            const positionAxisID = Object.keys(position)[0];
+            const value = position[positionAxisID];
+            titleX = scales[positionAxisID].getPixelForValue(value) - width + offset;
+        } else if (position === 'center') {
+            titleX = (chartArea.left + chartArea.right) / 2 - width + offset;
+        } else {
+            titleX = offsetFromEdge(scale, position, offset);
+        }
+        titleY = _alignStartEnd(align, bottom, top);
+        rotation = position === 'left' ? -HALF_PI : HALF_PI;
+    }
+    return {
+        titleX,
+        titleY,
+        maxWidth,
+        rotation
+    };
+}
+class Scale extends Element {
+    constructor(cfg){
+        super();
+         this.id = cfg.id;
+         this.type = cfg.type;
+         this.options = undefined;
+         this.ctx = cfg.ctx;
+         this.chart = cfg.chart;
+         this.top = undefined;
+         this.bottom = undefined;
+         this.left = undefined;
+         this.right = undefined;
+         this.width = undefined;
+         this.height = undefined;
+        this._margins = {
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0
+        };
+         this.maxWidth = undefined;
+         this.maxHeight = undefined;
+         this.paddingTop = undefined;
+         this.paddingBottom = undefined;
+         this.paddingLeft = undefined;
+         this.paddingRight = undefined;
+         this.axis = undefined;
+         this.labelRotation = undefined;
+        this.min = undefined;
+        this.max = undefined;
+        this._range = undefined;
+         this.ticks = [];
+         this._generatedTicks = null;
+ this._ticksAreSlots = false;
+         this._gridLineItems = null;
+         this._labelItems = null;
+         this._labelSizes = null;
+        this._length = 0;
+        this._maxLength = 0;
+        this._longestTextCache = {};
+         this._startPixel = undefined;
+         this._endPixel = undefined;
+        this._reversePixels = false;
+        this._userMax = undefined;
+        this._userMin = undefined;
+        this._suggestedMax = undefined;
+        this._suggestedMin = undefined;
+        this._ticksLength = 0;
+        this._borderValue = 0;
+        this._cache = {};
+        this._dataLimitsCached = false;
+        this.$context = undefined;
+    }
+ init(options) {
+        this.options = options.setContext(this.getContext());
+        this.axis = options.axis;
+        this._userMin = this.parse(options.min);
+        this._userMax = this.parse(options.max);
+        this._suggestedMin = this.parse(options.suggestedMin);
+        this._suggestedMax = this.parse(options.suggestedMax);
+    }
+ parse(raw, index) {
+        return raw;
+    }
+ getUserBounds() {
+        let { _userMin, _userMax, _suggestedMin, _suggestedMax } = this;
+        _userMin = finiteOrDefault(_userMin, Number.POSITIVE_INFINITY);
+        _userMax = finiteOrDefault(_userMax, Number.NEGATIVE_INFINITY);
+        _suggestedMin = finiteOrDefault(_suggestedMin, Number.POSITIVE_INFINITY);
+        _suggestedMax = finiteOrDefault(_suggestedMax, Number.NEGATIVE_INFINITY);
+        return {
+            min: finiteOrDefault(_userMin, _suggestedMin),
+            max: finiteOrDefault(_userMax, _suggestedMax),
+            minDefined: isNumberFinite(_userMin),
+            maxDefined: isNumberFinite(_userMax)
+        };
+    }
+ getMinMax(canStack) {
+        let { min, max, minDefined, maxDefined } = this.getUserBounds();
+        let range;
+        if (minDefined && maxDefined) {
+            return {
+                min,
+                max
+            };
+        }
+        const metas = this.getMatchingVisibleMetas();
+        for(let i = 0, ilen = metas.length; i < ilen; ++i){
+            range = metas[i].controller.getMinMax(this, canStack);
+            if (!minDefined) {
+                min = Math.min(min, range.min);
+            }
+            if (!maxDefined) {
+                max = Math.max(max, range.max);
+            }
+        }
+        min = maxDefined && min > max ? max : min;
+        max = minDefined && min > max ? min : max;
+        return {
+            min: finiteOrDefault(min, finiteOrDefault(max, min)),
+            max: finiteOrDefault(max, finiteOrDefault(min, max))
+        };
+    }
+ getPadding() {
+        return {
+            left: this.paddingLeft || 0,
+            top: this.paddingTop || 0,
+            right: this.paddingRight || 0,
+            bottom: this.paddingBottom || 0
+        };
+    }
+ getTicks() {
+        return this.ticks;
+    }
+ getLabels() {
+        const data = this.chart.data;
+        return this.options.labels || (this.isHorizontal() ? data.xLabels : data.yLabels) || data.labels || [];
+    }
+ getLabelItems(chartArea = this.chart.chartArea) {
+        const items = this._labelItems || (this._labelItems = this._computeLabelItems(chartArea));
+        return items;
+    }
+    beforeLayout() {
+        this._cache = {};
+        this._dataLimitsCached = false;
+    }
+    beforeUpdate() {
+        callback(this.options.beforeUpdate, [
+            this
+        ]);
+    }
+ update(maxWidth, maxHeight, margins) {
+        const { beginAtZero, grace, ticks: tickOpts } = this.options;
+        const sampleSize = tickOpts.sampleSize;
+        this.beforeUpdate();
+        this.maxWidth = maxWidth;
+        this.maxHeight = maxHeight;
+        this._margins = margins = Object.assign({
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0
+        }, margins);
+        this.ticks = null;
+        this._labelSizes = null;
+        this._gridLineItems = null;
+        this._labelItems = null;
+        this.beforeSetDimensions();
+        this.setDimensions();
+        this.afterSetDimensions();
+        this._maxLength = this.isHorizontal() ? this.width + margins.left + margins.right : this.height + margins.top + margins.bottom;
+        if (!this._dataLimitsCached) {
+            this.beforeDataLimits();
+            this.determineDataLimits();
+            this.afterDataLimits();
+            const range = _addGrace(this, grace, beginAtZero);
+            const { minDefined, maxDefined } = this.getUserBounds();
+            this._range = {
+                min: minDefined ? this.min : range.min,
+                max: maxDefined ? this.max : range.max
+            };
+            this._dataLimitsCached = true;
+        }
+        this.beforeBuildTicks();
+        this.ticks = this.buildTicks() || [];
+        this.afterBuildTicks();
+        this._generatedTicks = this._ticksAreSlots && this.options.grid.offset ? this.ticks.slice() : null;
+        const samplingEnabled = sampleSize < this.ticks.length;
+        this._convertTicksToLabels(samplingEnabled ? sample(this.ticks, sampleSize) : this.ticks);
+        this.configure();
+        this.beforeCalculateLabelRotation();
+        this.calculateLabelRotation();
+        this.afterCalculateLabelRotation();
+        if (tickOpts.display && (tickOpts.autoSkip || tickOpts.source === 'auto')) {
+            this.ticks = autoSkip(this, this.ticks);
+            this._labelSizes = null;
+            this.afterAutoSkip();
+        }
+        if (samplingEnabled) {
+            this._convertTicksToLabels(this.ticks);
+        }
+        this.beforeFit();
+        this.fit();
+        this.afterFit();
+        this.afterUpdate();
+    }
+ configure() {
+        let reversePixels = this.options.reverse;
+        let startPixel, endPixel;
+        if (this.isHorizontal()) {
+            startPixel = this.left;
+            endPixel = this.right;
+        } else {
+            startPixel = this.top;
+            endPixel = this.bottom;
+            reversePixels = !reversePixels;
+        }
+        this._startPixel = startPixel;
+        this._endPixel = endPixel;
+        this._reversePixels = reversePixels;
+        this._length = endPixel - startPixel;
+        this._alignToPixels = this.options.alignToPixels;
+    }
+    afterUpdate() {
+        callback(this.options.afterUpdate, [
+            this
+        ]);
+    }
+    beforeSetDimensions() {
+        callback(this.options.beforeSetDimensions, [
+            this
+        ]);
+    }
+    setDimensions() {
+        if (this.isHorizontal()) {
+            this.width = this.maxWidth;
+            this.left = 0;
+            this.right = this.width;
+        } else {
+            this.height = this.maxHeight;
+            this.top = 0;
+            this.bottom = this.height;
+        }
+        this.paddingLeft = 0;
+        this.paddingTop = 0;
+        this.paddingRight = 0;
+        this.paddingBottom = 0;
+    }
+    afterSetDimensions() {
+        callback(this.options.afterSetDimensions, [
+            this
+        ]);
+    }
+    _callHooks(name) {
+        this.chart.notifyPlugins(name, this.getContext());
+        callback(this.options[name], [
+            this
+        ]);
+    }
+    beforeDataLimits() {
+        this._callHooks('beforeDataLimits');
+    }
+    determineDataLimits() {}
+    afterDataLimits() {
+        this._callHooks('afterDataLimits');
+    }
+    beforeBuildTicks() {
+        this._callHooks('beforeBuildTicks');
+    }
+ buildTicks() {
+        return [];
+    }
+    afterBuildTicks() {
+        this._callHooks('afterBuildTicks');
+    }
+    beforeTickToLabelConversion() {
+        callback(this.options.beforeTickToLabelConversion, [
+            this
+        ]);
+    }
+ generateTickLabels(ticks) {
+        const tickOpts = this.options.ticks;
+        let i, ilen, tick;
+        for(i = 0, ilen = ticks.length; i < ilen; i++){
+            tick = ticks[i];
+            tick.label = callback(tickOpts.callback, [
+                tick.value,
+                i,
+                ticks
+            ], this);
+        }
+    }
+    afterTickToLabelConversion() {
+        callback(this.options.afterTickToLabelConversion, [
+            this
+        ]);
+    }
+    beforeCalculateLabelRotation() {
+        callback(this.options.beforeCalculateLabelRotation, [
+            this
+        ]);
+    }
+    calculateLabelRotation() {
+        const options = this.options;
+        const tickOpts = options.ticks;
+        const numTicks = getTicksLimit(this.ticks.length, options.ticks.maxTicksLimit);
+        const minRotation = tickOpts.minRotation || 0;
+        const maxRotation = tickOpts.maxRotation;
+        let labelRotation = minRotation;
+        let tickWidth, maxHeight, maxLabelDiagonal;
+        if (!this._isVisible() || !tickOpts.display || minRotation >= maxRotation || numTicks <= 1 || !this.isHorizontal()) {
+            this.labelRotation = minRotation;
+            return;
+        }
+        const labelSizes = this._getLabelSizes();
+        const maxLabelWidth = labelSizes.widest.width;
+        const maxLabelHeight = labelSizes.highest.height;
+        const maxWidth = _limitValue(this.chart.width - maxLabelWidth, 0, this.maxWidth);
+        tickWidth = options.offset ? this.maxWidth / numTicks : maxWidth / (numTicks - 1);
+        if (maxLabelWidth + 6 > tickWidth) {
+            tickWidth = maxWidth / (numTicks - (options.offset ? 0.5 : 1));
+            maxHeight = this.maxHeight - getTickMarkLength(options.grid) - tickOpts.padding - getTitleHeight(options.title, this.chart.options.font);
+            maxLabelDiagonal = Math.sqrt(maxLabelWidth * maxLabelWidth + maxLabelHeight * maxLabelHeight);
+            labelRotation = toDegrees(Math.min(Math.asin(_limitValue((labelSizes.highest.height + 6) / tickWidth, -1, 1)), Math.asin(_limitValue(maxHeight / maxLabelDiagonal, -1, 1)) - Math.asin(_limitValue(maxLabelHeight / maxLabelDiagonal, -1, 1))));
+            labelRotation = Math.max(minRotation, Math.min(maxRotation, labelRotation));
+        }
+        this.labelRotation = labelRotation;
+    }
+    afterCalculateLabelRotation() {
+        callback(this.options.afterCalculateLabelRotation, [
+            this
+        ]);
+    }
+    afterAutoSkip() {}
+    beforeFit() {
+        callback(this.options.beforeFit, [
+            this
+        ]);
+    }
+    fit() {
+        const minSize = {
+            width: 0,
+            height: 0
+        };
+        const { chart, options: { ticks: tickOpts, title: titleOpts, grid: gridOpts } } = this;
+        const display = this._isVisible();
+        const isHorizontal = this.isHorizontal();
+        if (display) {
+            const titleHeight = getTitleHeight(titleOpts, chart.options.font);
+            if (isHorizontal) {
+                minSize.width = this.maxWidth;
+                minSize.height = getTickMarkLength(gridOpts) + titleHeight;
+            } else {
+                minSize.height = this.maxHeight;
+                minSize.width = getTickMarkLength(gridOpts) + titleHeight;
+            }
+            if (tickOpts.display && this.ticks.length) {
+                const { first, last, widest, highest } = this._getLabelSizes();
+                const tickPadding = tickOpts.padding * 2;
+                const angleRadians = toRadians(this.labelRotation);
+                const cos = Math.cos(angleRadians);
+                const sin = Math.sin(angleRadians);
+                if (isHorizontal) {
+                    const labelHeight = tickOpts.mirror ? 0 : sin * widest.width + cos * highest.height;
+                    minSize.height = Math.min(this.maxHeight, minSize.height + labelHeight + tickPadding);
+                } else {
+                    const labelWidth = tickOpts.mirror ? 0 : cos * widest.width + sin * highest.height;
+                    minSize.width = Math.min(this.maxWidth, minSize.width + labelWidth + tickPadding);
+                }
+                this._calculatePadding(first, last, sin, cos);
+            }
+        }
+        this._handleMargins();
+        if (isHorizontal) {
+            this.width = this._length = chart.width - this._margins.left - this._margins.right;
+            this.height = minSize.height;
+        } else {
+            this.width = minSize.width;
+            this.height = this._length = chart.height - this._margins.top - this._margins.bottom;
+        }
+    }
+    _calculatePadding(first, last, sin, cos) {
+        const { ticks: { align, padding }, position } = this.options;
+        const isRotated = this.labelRotation !== 0;
+        const labelsBelowTicks = position !== 'top' && this.axis === 'x';
+        let start = this.getPixelForTick(0);
+        let end = this.getPixelForTick(this.ticks.length - 1);
+        if (this.isHorizontal() ? start > end : start < end) {
+            [first, last, start, end] = [
+                last,
+                first,
+                end,
+                start
+            ];
+        }
+        if (this.isHorizontal()) {
+            const offsetLeft = start - this.left;
+            const offsetRight = this.right - end;
+            let paddingLeft = 0;
+            let paddingRight = 0;
+            if (isRotated) {
+                if (labelsBelowTicks) {
+                    paddingLeft = cos * first.width;
+                    paddingRight = sin * last.height;
+                } else {
+                    paddingLeft = sin * first.height;
+                    paddingRight = cos * last.width;
+                }
+            } else if (align === 'start') {
+                paddingRight = last.width;
+            } else if (align === 'end') {
+                paddingLeft = first.width;
+            } else if (align !== 'inner') {
+                paddingLeft = first.width / 2;
+                paddingRight = last.width / 2;
+            }
+            this.paddingLeft = Math.max((paddingLeft - offsetLeft + padding) * this.width / (this.width - offsetLeft), 0);
+            this.paddingRight = Math.max((paddingRight - offsetRight + padding) * this.width / (this.width - offsetRight), 0);
+        } else {
+            let paddingTop = last.height / 2;
+            let paddingBottom = first.height / 2;
+            if (align === 'start') {
+                paddingTop = 0;
+                paddingBottom = first.height;
+            } else if (align === 'end') {
+                paddingTop = last.height;
+                paddingBottom = 0;
+            }
+            this.paddingTop = paddingTop + padding;
+            this.paddingBottom = paddingBottom + padding;
+        }
+    }
+ _handleMargins() {
+        if (this._margins) {
+            this._margins.left = Math.max(this.paddingLeft, this._margins.left);
+            this._margins.top = Math.max(this.paddingTop, this._margins.top);
+            this._margins.right = Math.max(this.paddingRight, this._margins.right);
+            this._margins.bottom = Math.max(this.paddingBottom, this._margins.bottom);
+        }
+    }
+    afterFit() {
+        callback(this.options.afterFit, [
+            this
+        ]);
+    }
+ isHorizontal() {
+        const { axis, position } = this.options;
+        return position === 'top' || position === 'bottom' || axis === 'x';
+    }
+ isFullSize() {
+        return this.options.fullSize;
+    }
+ _convertTicksToLabels(ticks) {
+        this.beforeTickToLabelConversion();
+        this.generateTickLabels(ticks);
+        let i, ilen, tick;
+        let count = 0;
+        for(i = 0, ilen = ticks.length; i < ilen; i++){
+            tick = ticks[i];
+            if (!isNullOrUndef(tick.label)) {
+                ticks[count++] = tick;
+            }
+        }
+        ticks.length = count;
+        this.afterTickToLabelConversion();
+    }
+ _getLabelSizes() {
+        let labelSizes = this._labelSizes;
+        if (!labelSizes) {
+            const sampleSize = this.options.ticks.sampleSize;
+            let ticks = this.ticks;
+            if (sampleSize < ticks.length) {
+                ticks = sample(ticks, sampleSize);
+            }
+            this._labelSizes = labelSizes = this._computeLabelSizes(ticks, ticks.length, this.options.ticks.maxTicksLimit);
+        }
+        return labelSizes;
+    }
+ _computeLabelSizes(ticks, length, maxTicksLimit) {
+        const { ctx, _longestTextCache: caches } = this;
+        const widths = [];
+        const heights = [];
+        const increment = Math.floor(length / getTicksLimit(length, maxTicksLimit));
+        let widestLabelSize = 0;
+        let highestLabelSize = 0;
+        for(let i = 0; i < length; i += increment){
+            const label = ticks[i].label;
+            const tickFont = this._resolveTickFontOptions(i);
+            const { width, height } = measureLabel(ctx, caches, label, tickFont);
+            widths.push(width);
+            heights.push(height);
+            widestLabelSize = Math.max(width, widestLabelSize);
+            highestLabelSize = Math.max(height, highestLabelSize);
+        }
+        garbageCollect(caches, length);
+        const widest = widths.indexOf(widestLabelSize);
+        const highest = heights.indexOf(highestLabelSize);
+        const valueAt = (idx)=>({
+                width: widths[idx] || 0,
+                height: heights[idx] || 0
+            });
+        return {
+            first: valueAt(0),
+            last: valueAt(length - 1),
+            widest: valueAt(widest),
+            highest: valueAt(highest)
+        };
+    }
+ getLabelForValue(value) {
+        return value;
+    }
+ getPixelForValue(value, index) {
+        return NaN;
+    }
+ getValueForPixel(pixel) {}
+ getPixelForTick(index) {
+        const ticks = this.ticks;
+        if (index < 0 || index > ticks.length - 1) {
+            return null;
+        }
+        return this.getPixelForValue(ticks[index].value);
+    }
+ getPixelForDecimal(decimal) {
+        if (this._reversePixels) {
+            decimal = 1 - decimal;
+        }
+        const pixel = this._startPixel + decimal * this._length;
+        const aligned = this._alignToPixels ? _alignPixel(this.chart, pixel, 0) : pixel;
+        return _limitValue(aligned, -32768, getPixelLimit(this._endPixel));
+    }
+ getDecimalForPixel(pixel) {
+        const decimal = (pixel - this._startPixel) / this._length;
+        return this._reversePixels ? 1 - decimal : decimal;
+    }
+ getBasePixel() {
+        return this.getPixelForValue(this.getBaseValue());
+    }
+ getBaseValue() {
+        const { min, max } = this;
+        return min < 0 && max < 0 ? max : min > 0 && max > 0 ? min : 0;
+    }
+ getContext(index) {
+        const ticks = this.ticks || [];
+        if (index >= 0 && index < ticks.length) {
+            const tick = ticks[index];
+            return tick.$context || (tick.$context = createTickContext(this.getContext(), index, tick));
+        }
+        return this.$context || (this.$context = createScaleContext(this.chart.getContext(), this));
+    }
+ _tickSize() {
+        const optionTicks = this.options.ticks;
+        const rot = toRadians(this.labelRotation);
+        const cos = Math.abs(Math.cos(rot));
+        const sin = Math.abs(Math.sin(rot));
+        const labelSizes = this._getLabelSizes();
+        const padding = optionTicks.autoSkipPadding || 0;
+        const w = labelSizes ? labelSizes.widest.width + padding : 0;
+        const h = labelSizes ? labelSizes.highest.height + padding : 0;
+        return this.isHorizontal() ? h * cos > w * sin ? w / cos : h / sin : h * sin < w * cos ? h / cos : w / sin;
+    }
+ _isVisible() {
+        const display = this.options.display;
+        if (display !== 'auto') {
+            return !!display;
+        }
+        return this.getMatchingVisibleMetas().length > 0;
+    }
+ _computeGridLineItems(chartArea, borderOnly = false) {
+        const axis = this.axis;
+        const chart = this.chart;
+        const options = this.options;
+        const { grid, position, border } = options;
+        const offset = grid.offset;
+        const isHorizontal = this.isHorizontal();
+        const ticks = this.ticks;
+        const ticksLength = ticks.length + (offset ? 1 : 0);
+        const generatedTicks = this._generatedTicks || ticks;
+        const generatedIndices = offset && ticks.length && generatedTicks.length > ticks.length ? findTicks(ticks, generatedTicks) : [];
+        const useGeneratedTicks = generatedIndices.length > 0;
+        const gridTickCount = useGeneratedTicks ? generatedTicks.length : ticks.length;
+        const getTickPixel = useGeneratedTicks ? (index)=>this.getPixelForValue(generatedTicks[index].value) : (index)=>this.getPixelForTick(index);
+        const tl = getTickMarkLength(grid);
+        const items = [];
+        const borderOpts = border.setContext(this.getContext());
+        const axisWidth = borderOpts.display ? borderOpts.width : 0;
+        const axisHalfWidth = axisWidth / 2;
+        const alignBorderValue = function(pixel) {
+            return _alignPixel(chart, pixel, axisWidth);
+        };
+        let borderValue, i, lineValue, alignedLineValue;
+        let tx1, ty1, tx2, ty2, x1, y1, x2, y2;
+        if (position === 'top') {
+            borderValue = alignBorderValue(this.bottom);
+            ty1 = this.bottom - tl;
+            ty2 = borderValue - axisHalfWidth;
+            y1 = alignBorderValue(chartArea.top) + axisHalfWidth;
+            y2 = chartArea.bottom;
+        } else if (position === 'bottom') {
+            borderValue = alignBorderValue(this.top);
+            y1 = chartArea.top;
+            y2 = alignBorderValue(chartArea.bottom) - axisHalfWidth;
+            ty1 = borderValue + axisHalfWidth;
+            ty2 = this.top + tl;
+        } else if (position === 'left') {
+            borderValue = alignBorderValue(this.right);
+            tx1 = this.right - tl;
+            tx2 = borderValue - axisHalfWidth;
+            x1 = alignBorderValue(chartArea.left) + axisHalfWidth;
+            x2 = chartArea.right;
+        } else if (position === 'right') {
+            borderValue = alignBorderValue(this.left);
+            x1 = chartArea.left;
+            x2 = alignBorderValue(chartArea.right) - axisHalfWidth;
+            tx1 = borderValue + axisHalfWidth;
+            tx2 = this.left + tl;
+        } else if (axis === 'x') {
+            if (position === 'center') {
+                borderValue = alignBorderValue((chartArea.top + chartArea.bottom) / 2 + 0.5);
+            } else if (isObject(position)) {
+                const positionAxisID = Object.keys(position)[0];
+                const value = position[positionAxisID];
+                borderValue = alignBorderValue(this.chart.scales[positionAxisID].getPixelForValue(value));
+            }
+            y1 = chartArea.top;
+            y2 = chartArea.bottom;
+            ty1 = borderValue + axisHalfWidth;
+            ty2 = ty1 + tl;
+        } else if (axis === 'y') {
+            if (position === 'center') {
+                borderValue = alignBorderValue((chartArea.left + chartArea.right) / 2);
+            } else if (isObject(position)) {
+                const positionAxisID = Object.keys(position)[0];
+                const value = position[positionAxisID];
+                borderValue = alignBorderValue(this.chart.scales[positionAxisID].getPixelForValue(value));
+            }
+            tx1 = borderValue - axisHalfWidth;
+            tx2 = tx1 - tl;
+            x1 = chartArea.left;
+            x2 = chartArea.right;
+        }
+        this._borderValue = borderValue;
+        if (borderOnly) {
+            return items;
+        }
+        const limit = valueOrDefault(options.ticks.maxTicksLimit, ticksLength);
+        const step = Math.max(1, Math.ceil(ticksLength / limit));
+        for(i = 0; i < ticksLength; i += step){
+            const context = this.getContext(i);
+            const optsAtIndex = grid.setContext(context);
+            const optsAtIndexBorder = border.setContext(context);
+            const lineWidth = optsAtIndex.lineWidth;
+            const lineColor = optsAtIndex.color;
+            const borderDash = optsAtIndexBorder.dash || [];
+            const borderDashOffset = optsAtIndexBorder.dashOffset;
+            const tickWidth = optsAtIndex.tickWidth;
+            const tickColor = optsAtIndex.tickColor;
+            const tickBorderDash = optsAtIndex.tickBorderDash || [];
+            const tickBorderDashOffset = optsAtIndex.tickBorderDashOffset;
+            const gridIndex = useGeneratedTicks ? valueOrDefault(generatedIndices[i], gridTickCount) : i;
+            lineValue = getPixelForGridLine(this, gridIndex, offset, gridTickCount, getTickPixel);
+            if (lineValue === undefined) {
+                continue;
+            }
+            alignedLineValue = _alignPixel(chart, lineValue, lineWidth);
+            if (isHorizontal) {
+                tx1 = tx2 = x1 = x2 = alignedLineValue;
+            } else {
+                ty1 = ty2 = y1 = y2 = alignedLineValue;
+            }
+            items.push({
+                tx1,
+                ty1,
+                tx2,
+                ty2,
+                x1,
+                y1,
+                x2,
+                y2,
+                width: lineWidth,
+                color: lineColor,
+                borderDash,
+                borderDashOffset,
+                tickWidth,
+                tickColor,
+                tickBorderDash,
+                tickBorderDashOffset
+            });
+        }
+        this._ticksLength = ticksLength;
+        return items;
+    }
+ _computeLabelItems(chartArea) {
+        const axis = this.axis;
+        const options = this.options;
+        const { position, ticks: optionTicks } = options;
+        const isHorizontal = this.isHorizontal();
+        const ticks = this.ticks;
+        const { align, crossAlign, padding, mirror } = optionTicks;
+        const tl = getTickMarkLength(options.grid);
+        const tickAndPadding = tl + padding;
+        const hTickAndPadding = mirror ? -padding : tickAndPadding;
+        const rotation = -toRadians(this.labelRotation);
+        const items = [];
+        let i, ilen, tick, label, x, y, textAlign, pixel, font, lineHeight, lineCount, textOffset;
+        let textBaseline = 'middle';
+        if (position === 'top') {
+            y = this.bottom - hTickAndPadding;
+            textAlign = this._getXAxisLabelAlignment();
+        } else if (position === 'bottom') {
+            y = this.top + hTickAndPadding;
+            textAlign = this._getXAxisLabelAlignment();
+        } else if (position === 'left') {
+            const ret = this._getYAxisLabelAlignment(tl);
+            textAlign = ret.textAlign;
+            x = ret.x;
+        } else if (position === 'right') {
+            const ret = this._getYAxisLabelAlignment(tl);
+            textAlign = ret.textAlign;
+            x = ret.x;
+        } else if (axis === 'x') {
+            if (position === 'center') {
+                y = (chartArea.top + chartArea.bottom) / 2 + tickAndPadding;
+            } else if (isObject(position)) {
+                const positionAxisID = Object.keys(position)[0];
+                const value = position[positionAxisID];
+                y = this.chart.scales[positionAxisID].getPixelForValue(value) + tickAndPadding;
+            }
+            textAlign = this._getXAxisLabelAlignment();
+        } else if (axis === 'y') {
+            if (position === 'center') {
+                x = (chartArea.left + chartArea.right) / 2 - tickAndPadding;
+            } else if (isObject(position)) {
+                const positionAxisID = Object.keys(position)[0];
+                const value = position[positionAxisID];
+                x = this.chart.scales[positionAxisID].getPixelForValue(value) - tickAndPadding;
+            }
+            textAlign = this._getYAxisLabelAlignment(tl).textAlign;
+        }
+        if (axis === 'y') {
+            if (align === 'start') {
+                textBaseline = 'top';
+            } else if (align === 'end') {
+                textBaseline = 'bottom';
+            }
+        }
+        const labelSizes = this._getLabelSizes();
+        const lastTick = ticks.length - 1;
+        const firstTickOnRight = lastTick > 0 && this.getPixelForTick(0) > this.getPixelForTick(lastTick);
+        for(i = 0, ilen = ticks.length; i < ilen; ++i){
+            tick = ticks[i];
+            label = tick.label;
+            const optsAtIndex = optionTicks.setContext(this.getContext(i));
+            pixel = this.getPixelForTick(i) + optionTicks.labelOffset;
+            font = this._resolveTickFontOptions(i);
+            lineHeight = font.lineHeight;
+            lineCount = isArray(label) ? label.length : 1;
+            const halfCount = lineCount / 2;
+            const color = optsAtIndex.color;
+            const strokeColor = optsAtIndex.textStrokeColor;
+            const strokeWidth = optsAtIndex.textStrokeWidth;
+            let tickTextAlign = textAlign;
+            if (isHorizontal) {
+                x = pixel;
+                if (textAlign === 'inner') {
+                    if (i === ilen - 1) {
+                        tickTextAlign = !firstTickOnRight ? 'right' : 'left';
+                    } else if (i === 0) {
+                        tickTextAlign = !firstTickOnRight ? 'left' : 'right';
+                    } else {
+                        tickTextAlign = 'center';
+                    }
+                }
+                if (position === 'top') {
+                    if (crossAlign === 'near' || rotation !== 0) {
+                        textOffset = -lineCount * lineHeight + lineHeight / 2;
+                    } else if (crossAlign === 'center') {
+                        textOffset = -labelSizes.highest.height / 2 - halfCount * lineHeight + lineHeight;
+                    } else {
+                        textOffset = -labelSizes.highest.height + lineHeight / 2;
+                    }
+                } else {
+                    if (crossAlign === 'near' || rotation !== 0) {
+                        textOffset = lineHeight / 2;
+                    } else if (crossAlign === 'center') {
+                        textOffset = labelSizes.highest.height / 2 - halfCount * lineHeight;
+                    } else {
+                        textOffset = labelSizes.highest.height - lineCount * lineHeight;
+                    }
+                }
+                if (mirror) {
+                    textOffset *= -1;
+                }
+                if (rotation !== 0 && !optsAtIndex.showLabelBackdrop) {
+                    x += lineHeight / 2 * Math.sin(rotation);
+                }
+            } else {
+                y = pixel;
+                textOffset = (1 - lineCount) * lineHeight;
+                if (textBaseline === 'top') {
+                    textOffset = 0;
+                } else if (textBaseline === 'middle') {
+                    textOffset /= 2;
+                }
+            }
+            let backdrop;
+            if (optsAtIndex.showLabelBackdrop) {
+                const labelPadding = toPadding(optsAtIndex.backdropPadding);
+                const { height, width } = measureLabel(this.ctx, this._longestTextCache, label, font);
+                let top = textOffset - labelPadding.top;
+                let left = 0 - labelPadding.left;
+                switch(textBaseline){
+                    case 'middle':
+                        top -= lineHeight / 2;
+                        break;
+                    case 'bottom':
+                        top -= lineHeight;
+                        break;
+                }
+                switch(tickTextAlign){
+                    case 'center':
+                        left -= width / 2;
+                        break;
+                    case 'right':
+                        left -= width;
+                        break;
+                }
+                backdrop = {
+                    left,
+                    top,
+                    width: width + labelPadding.width,
+                    height: height + labelPadding.height,
+                    color: optsAtIndex.backdropColor
+                };
+            }
+            items.push({
+                label,
+                font,
+                textOffset,
+                options: {
+                    rotation,
+                    color,
+                    strokeColor,
+                    strokeWidth,
+                    textAlign: tickTextAlign,
+                    textBaseline,
+                    translation: [
+                        x,
+                        y
+                    ],
+                    backdrop
+                }
+            });
+        }
+        return items;
+    }
+    _getXAxisLabelAlignment() {
+        const { position, ticks } = this.options;
+        const rotation = -toRadians(this.labelRotation);
+        if (rotation) {
+            return position === 'top' ? 'left' : 'right';
+        }
+        let align = 'center';
+        if (ticks.align === 'start') {
+            align = 'left';
+        } else if (ticks.align === 'end') {
+            align = 'right';
+        } else if (ticks.align === 'inner') {
+            align = 'inner';
+        }
+        return align;
+    }
+    _getYAxisLabelAlignment(tl) {
+        const { position, ticks: { crossAlign, mirror, padding } } = this.options;
+        const labelSizes = this._getLabelSizes();
+        const tickAndPadding = tl + padding;
+        const widest = labelSizes.widest.width;
+        let textAlign;
+        let x;
+        if (position === 'left') {
+            if (mirror) {
+                x = this.right + padding;
+                if (crossAlign === 'near') {
+                    textAlign = 'left';
+                } else if (crossAlign === 'center') {
+                    textAlign = 'center';
+                    x += widest / 2;
+                } else {
+                    textAlign = 'right';
+                    x += widest;
+                }
+            } else {
+                x = this.right - tickAndPadding;
+                if (crossAlign === 'near') {
+                    textAlign = 'right';
+                } else if (crossAlign === 'center') {
+                    textAlign = 'center';
+                    x -= widest / 2;
+                } else {
+                    textAlign = 'left';
+                    x = this.left;
+                }
+            }
+        } else if (position === 'right') {
+            if (mirror) {
+                x = this.left + padding;
+                if (crossAlign === 'near') {
+                    textAlign = 'right';
+                } else if (crossAlign === 'center') {
+                    textAlign = 'center';
+                    x -= widest / 2;
+                } else {
+                    textAlign = 'left';
+                    x -= widest;
+                }
+            } else {
+                x = this.left + tickAndPadding;
+                if (crossAlign === 'near') {
+                    textAlign = 'left';
+                } else if (crossAlign === 'center') {
+                    textAlign = 'center';
+                    x += widest / 2;
+                } else {
+                    textAlign = 'right';
+                    x = this.right;
+                }
+            }
+        } else {
+            textAlign = 'right';
+        }
+        return {
+            textAlign,
+            x
+        };
+    }
+ _computeLabelArea() {
+        if (this.options.ticks.mirror) {
+            return;
+        }
+        const chart = this.chart;
+        const position = this.options.position;
+        if (position === 'left' || position === 'right') {
+            return {
+                top: 0,
+                left: this.left,
+                bottom: chart.height,
+                right: this.right
+            };
+        }
+        if (position === 'top' || position === 'bottom') {
+            return {
+                top: this.top,
+                left: 0,
+                bottom: this.bottom,
+                right: chart.width
+            };
+        }
+    }
+ drawBackground() {
+        const { ctx, options: { backgroundColor }, left, top, width, height } = this;
+        if (backgroundColor) {
+            ctx.save();
+            ctx.fillStyle = backgroundColor;
+            ctx.fillRect(left, top, width, height);
+            ctx.restore();
+        }
+    }
+    getLineWidthForValue(value) {
+        const grid = this.options.grid;
+        if (!this._isVisible() || !grid.display) {
+            return 0;
+        }
+        const ticks = this.ticks;
+        const index = ticks.findIndex((t)=>t.value === value);
+        if (index >= 0) {
+            const opts = grid.setContext(this.getContext(index));
+            return opts.lineWidth;
+        }
+        return 0;
+    }
+ drawGrid(chartArea) {
+        const grid = this.options.grid;
+        const ctx = this.ctx;
+        const items = this._gridLineItems || (this._gridLineItems = this._computeGridLineItems(chartArea));
+        let i, ilen;
+        const drawLine = (p1, p2, style)=>{
+            if (!style.width || !style.color) {
+                return;
+            }
+            ctx.save();
+            ctx.lineWidth = style.width;
+            ctx.strokeStyle = style.color;
+            ctx.setLineDash(style.borderDash || []);
+            ctx.lineDashOffset = style.borderDashOffset;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+        };
+        if (grid.display) {
+            for(i = 0, ilen = items.length; i < ilen; ++i){
+                const item = items[i];
+                if (grid.drawOnChartArea) {
+                    drawLine({
+                        x: item.x1,
+                        y: item.y1
+                    }, {
+                        x: item.x2,
+                        y: item.y2
+                    }, item);
+                }
+                if (grid.drawTicks) {
+                    drawLine({
+                        x: item.tx1,
+                        y: item.ty1
+                    }, {
+                        x: item.tx2,
+                        y: item.ty2
+                    }, {
+                        color: item.tickColor,
+                        width: item.tickWidth,
+                        borderDash: item.tickBorderDash,
+                        borderDashOffset: item.tickBorderDashOffset
+                    });
+                }
+            }
+        }
+    }
+ drawBorder() {
+        const { chart, ctx, options: { border, grid } } = this;
+        const borderOpts = border.setContext(this.getContext());
+        const axisWidth = border.display ? borderOpts.width : 0;
+        if (!axisWidth) {
+            return;
+        }
+        const lastLineWidth = grid.setContext(this.getContext(0)).lineWidth;
+        if (!this._gridLineItems) {
+            this._computeGridLineItems(chart.chartArea, true);
+        }
+        const borderValue = this._borderValue;
+        let x1, x2, y1, y2;
+        if (this.isHorizontal()) {
+            x1 = _alignPixel(chart, this.left, axisWidth) - axisWidth / 2;
+            x2 = _alignPixel(chart, this.right, lastLineWidth) + lastLineWidth / 2;
+            y1 = y2 = borderValue;
+        } else {
+            y1 = _alignPixel(chart, this.top, axisWidth) - axisWidth / 2;
+            y2 = _alignPixel(chart, this.bottom, lastLineWidth) + lastLineWidth / 2;
+            x1 = x2 = borderValue;
+        }
+        ctx.save();
+        ctx.lineWidth = borderOpts.width;
+        ctx.strokeStyle = borderOpts.color;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+    }
+ drawLabels(chartArea) {
+        const optionTicks = this.options.ticks;
+        if (!optionTicks.display) {
+            return;
+        }
+        const ctx = this.ctx;
+        const area = this._computeLabelArea();
+        if (area) {
+            clipArea(ctx, area);
+        }
+        const items = this.getLabelItems(chartArea);
+        for (const item of items){
+            const renderTextOptions = item.options;
+            const tickFont = item.font;
+            const label = item.label;
+            const y = item.textOffset;
+            renderText(ctx, label, 0, y, tickFont, renderTextOptions);
+        }
+        if (area) {
+            unclipArea(ctx);
+        }
+    }
+ drawTitle() {
+        const { ctx, options: { position, title } } = this;
+        if (!title.display) {
+            return;
+        }
+        const font = toFont(title.font);
+        const padding = toPadding(title.padding);
+        const align = title.align;
+        let offset = font.lineHeight / 2;
+        if (position === 'bottom' || position === 'center' || isObject(position)) {
+            offset += padding.bottom;
+            if (isArray(title.text)) {
+                offset += font.lineHeight * (title.text.length - 1);
+            }
+        } else {
+            offset += padding.top;
+        }
+        const { titleX, titleY, maxWidth, rotation } = titleArgs(this, offset, position, align);
+        renderText(ctx, title.text, 0, 0, font, {
+            color: title.color,
+            maxWidth,
+            rotation,
+            textAlign: titleAlign(align, rotation),
+            textBaseline: 'middle',
+            translation: [
+                titleX,
+                titleY
+            ],
+            strokeColor: title.strokeColor,
+            strokeWidth: title.strokeWidth
+        });
+    }
+    draw(chartArea) {
+        if (!this._isVisible()) {
+            return;
+        }
+        this.drawBackground();
+        this.drawGrid(chartArea);
+        this.drawBorder();
+        this.drawTitle();
+        this.drawLabels(chartArea);
+    }
+ _layers() {
+        const opts = this.options;
+        const tz = opts.ticks && opts.ticks.z || 0;
+        const gz = valueOrDefault(opts.grid && opts.grid.z, -1);
+        const bz = valueOrDefault(opts.border && opts.border.z, 0);
+        if (!this._isVisible() || this.draw !== Scale.prototype.draw) {
+            return [
+                {
+                    z: tz,
+                    draw: (chartArea)=>{
+                        this.draw(chartArea);
+                    }
+                }
+            ];
+        }
+        return [
+            {
+                z: gz,
+                draw: (chartArea)=>{
+                    this.drawBackground();
+                    this.drawGrid(chartArea);
+                    this.drawTitle();
+                }
+            },
+            {
+                z: bz,
+                draw: ()=>{
+                    this.drawBorder();
+                }
+            },
+            {
+                z: tz,
+                draw: (chartArea)=>{
+                    this.drawLabels(chartArea);
+                }
+            }
+        ];
+    }
+ getMatchingVisibleMetas(type) {
+        const metas = this.chart.getSortedVisibleDatasetMetas();
+        const axisID = this.axis + 'AxisID';
+        const result = [];
+        let i, ilen;
+        for(i = 0, ilen = metas.length; i < ilen; ++i){
+            const meta = metas[i];
+            if (meta[axisID] === this.id && (!type || meta.type === type)) {
+                result.push(meta);
+            }
+        }
+        return result;
+    }
+ _resolveTickFontOptions(index) {
+        const opts = this.options.ticks.setContext(this.getContext(index));
+        return toFont(opts.font);
+    }
+ _maxDigits() {
+        const fontSize = this._resolveTickFontOptions(0).lineHeight;
+        return (this.isHorizontal() ? this.width : this.height) / fontSize;
     }
 }
 
@@ -1332,10 +2868,14 @@ function getAllScaleValues(scale, type) {
  function computeMinSampleSize(meta) {
     const scale = meta.iScale;
     const values = getAllScaleValues(scale, meta.type);
+    const limit = getPixelLimit(scale._endPixel);
     let min = scale._length;
+    if (scale.type === 'category' && scale.max > scale.min) {
+        min = Math.abs(scale.getPixelForValue(scale.min + 1) - scale.getPixelForValue(scale.min)) || min;
+    }
     let i, ilen, curr, prev;
     const updateMinAndPrev = ()=>{
-        if (curr === 32767 || curr === -32768) {
+        if (curr === limit || curr === -32768) {
             return;
         }
         if (defined(prev)) {
@@ -1441,7 +2981,8 @@ function barSign(size, vScale, actualBase) {
     if (size !== 0) {
         return sign(size);
     }
-    return (vScale.isHorizontal() ? 1 : -1) * (vScale.min >= actualBase ? 1 : -1);
+    const direction = sign(vScale.getPixelForDecimal(1) - vScale.getPixelForDecimal(0));
+    return direction * (vScale.min >= actualBase ? 1 : -1);
 }
 function borderProps(properties) {
     let reverse, start, end, top, bottom;
@@ -1612,7 +3153,7 @@ class BarController extends DatasetController {
     }
     updateElements(bars, start, count, mode) {
         const reset = mode === 'reset';
-        const { index, _cachedMeta: { vScale } } = this;
+        const { index, _cachedMeta: { vScale, _stacked } } = this;
         const base = vScale.getBasePixel();
         const horizontal = vScale.isHorizontal();
         const ruler = this._getRuler();
@@ -1624,7 +3165,7 @@ class BarController extends DatasetController {
                 head: base
             } : this._calculateBarValuePixels(i);
             const ipixels = this._calculateBarIndexPixels(i, ruler);
-            const stack = (parsed._stacks || {})[vScale.axis];
+            const stack = _stacked && parsed._stacks ? parsed._stacks[vScale.axis] : undefined;
             const properties = {
                 horizontal,
                 base: vpixels.base,
@@ -1681,8 +3222,8 @@ class BarController extends DatasetController {
     }
     getFirstScaleIdForIndexAxis() {
         const scales = this.chart.scales;
-        const indexScaleId = this.chart.options.indexAxis;
-        return Object.keys(scales).filter((key)=>scales[key].axis === indexScaleId).shift();
+        const indexAxis = this._cachedMeta.indexAxis;
+        return Object.keys(scales).filter((key)=>scales[key].axis === indexAxis).shift();
     }
  _getAxis() {
         const axis = {};
@@ -1692,7 +3233,7 @@ class BarController extends DatasetController {
             if ((dataset.type || chartType) !== this._type) {
                 continue;
             }
-            axis[valueOrDefault(this.chart.options.indexAxis === 'x' ? dataset.xAxisID : dataset.yAxisID, firstScaleAxisId)] = true;
+            axis[valueOrDefault(this._cachedMeta.indexAxis === 'x' ? dataset.xAxisID : dataset.yAxisID, firstScaleAxisId)] = true;
         }
         return Object.keys(axis);
     }
@@ -1712,12 +3253,17 @@ class BarController extends DatasetController {
         }
         const barThickness = opts.barThickness;
         const min = barThickness || computeMinSampleSize(meta);
+        const { xAxisID, yAxisID } = this.getDataset();
+        const axisID = meta.indexAxis === 'x' ? xAxisID : yAxisID;
         return {
             min,
             pixels,
             start: iScale._startPixel,
             end: iScale._endPixel,
             stackCount: this._getStackCount(),
+            stackIndex: this._getStackIndex(this.index, meta.stack),
+            axisCount: this._getAxisCount(),
+            axisIndex: this._getAxis().indexOf(valueOrDefault(axisID, this.getFirstScaleIdForIndexAxis())),
             scale: iScale,
             grouped: opts.grouped,
             ratio: barThickness ? 1 : opts.categoryPercentage * opts.barPercentage
@@ -1801,13 +3347,11 @@ class BarController extends DatasetController {
         const skipNull = options.skipNull;
         const maxBarThickness = valueOrDefault(options.maxBarThickness, Infinity);
         let center, size;
-        const axisCount = this._getAxisCount();
         if (ruler.grouped) {
+            const { axisCount, axisIndex } = ruler;
             const stackCount = skipNull ? this._getStackCount(index) : ruler.stackCount;
             const range = options.barThickness === 'flex' ? computeFlexCategoryTraits(index, ruler, options, stackCount * axisCount) : computeFitCategoryTraits(index, ruler, options, stackCount * axisCount);
-            const axisID = this.chart.options.indexAxis === 'x' ? this.getDataset().xAxisID : this.getDataset().yAxisID;
-            const axisNumber = this._getAxis().indexOf(valueOrDefault(axisID, this.getFirstScaleIdForIndexAxis()));
-            const stackIndex = this._getStackIndex(this.index, this._cachedMeta.stack, skipNull ? index : undefined) + axisNumber;
+            const stackIndex = axisIndex + (skipNull ? this._getStackIndex(this.index, this._cachedMeta.stack, index) : ruler.stackIndex);
             center = range.start + range.chunk * stackIndex + range.chunk / 2;
             size = Math.min(maxBarThickness, range.chunk * range.ratio);
         } else if (options.barThickness === 'flex') {
@@ -1885,7 +3429,7 @@ class BubbleController extends DatasetController {
  parseArrayData(meta, data, start, count) {
         const parsed = super.parseArrayData(meta, data, start, count);
         for(let i = 0; i < parsed.length; i++){
-            const item = data[start + i];
+            const item = data[start + i] || [];
             parsed[i]._custom = valueOrDefault(item[2], this.resolveDataElementOptions(i + start).radius);
         }
         return parsed;
@@ -1967,7 +3511,7 @@ function getRatioAndOffset(rotation, circumference, cutout) {
     let ratioY = 1;
     let offsetX = 0;
     let offsetY = 0;
-    if (circumference < TAU) {
+    if (circumference < TAU && !almostEquals(circumference, TAU, 1e-6)) {
         const startAngle = rotation;
         const endAngle = startAngle + circumference;
         const startX = Math.cos(startAngle);
@@ -1991,6 +3535,13 @@ function getRatioAndOffset(rotation, circumference, cutout) {
         offsetX,
         offsetY
     };
+}
+ function getMaxRadius(size, cutout, pieRatio, ringRatio) {
+    const pixels = toDimension(cutout, 0);
+    const share = Math.min(toDimension(cutout, 1) - pixels, 1);
+    const difference = pieRatio - ringRatio;
+    const maxRadius = (size / 2 + difference * pixels) / (pieRatio - difference * share);
+    return Math.min(maxRadius, size / 2 / ringRatio);
 }
 class DoughnutController extends DatasetController {
     static id = 'doughnut';
@@ -2036,10 +3587,10 @@ class DoughnutController extends DatasetController {
             legend: {
                 labels: {
                     generateLabels (chart) {
-                        const data = chart.data;
-                        const { labels: { pointStyle, textAlign, color, useBorderRadius, borderRadius } } = chart.legend.options;
-                        if (data.labels.length && data.datasets.length) {
-                            return data.labels.map((label, i)=>{
+                        const { labels, datasets } = chart.data || {};
+                        if (labels && labels.length && datasets && datasets.length) {
+                            const { labels: { pointStyle, textAlign, color, useBorderRadius, borderRadius } } = chart.legend.options;
+                            return labels.map((label, i)=>{
                                 const meta = chart.getDatasetMeta(0);
                                 const style = meta.controller.getStyle(i);
                                 return {
@@ -2080,7 +3631,7 @@ class DoughnutController extends DatasetController {
     }
     linkScales() {}
  parse(start, count) {
-        const data = this.getDataset().data;
+        const data = this._data;
         const meta = this._cachedMeta;
         if (this._parsing === false) {
             meta._parsed = data;
@@ -2103,8 +3654,8 @@ class DoughnutController extends DatasetController {
         return toRadians(this.options.circumference);
     }
  _getRotationExtents() {
-        let min = TAU;
-        let max = -TAU;
+        let min = Number.POSITIVE_INFINITY;
+        let max = Number.NEGATIVE_INFINITY;
         for(let i = 0; i < this.chart.data.datasets.length; ++i){
             if (this.chart.isDatasetVisible(i) && this.chart.getDatasetMeta(i).type === this._type) {
                 const controller = this.chart.getDatasetMeta(i).controller;
@@ -2113,6 +3664,12 @@ class DoughnutController extends DatasetController {
                 min = Math.min(min, rotation);
                 max = Math.max(max, rotation + circumference);
             }
+        }
+        if (min === Number.POSITIVE_INFINITY) {
+            return {
+                rotation: 0,
+                circumference: TAU
+            };
         }
         return {
             rotation: min,
@@ -2125,16 +3682,14 @@ class DoughnutController extends DatasetController {
         const meta = this._cachedMeta;
         const arcs = meta.data;
         const spacing = this.getMaxBorderWidth() + this.getMaxOffset(arcs) + this.options.spacing;
-        const maxSize = Math.max((Math.min(chartArea.width, chartArea.height) - spacing) / 2, 0);
-        const cutout = Math.min(toPercentage(this.options.cutout, maxSize), 1);
         const chartWeight = this._getRingWeight(this.index);
         const { circumference, rotation } = this._getRotationExtents();
-        const { ratioX, ratioY, offsetX, offsetY } = getRatioAndOffset(rotation, circumference, cutout);
-        const maxWidth = (chartArea.width - spacing) / ratioX;
-        const maxHeight = (chartArea.height - spacing) / ratioY;
-        const maxRadius = Math.max(Math.min(maxWidth, maxHeight) / 2, 0);
+        const pie = getRatioAndOffset(rotation, circumference, 0);
+        const ring = getRatioAndOffset(rotation, circumference, 1);
+        const maxRadius = Math.max(Math.min(getMaxRadius(chartArea.width - spacing, this.options.cutout, pie.ratioX, ring.ratioX), getMaxRadius(chartArea.height - spacing, this.options.cutout, pie.ratioY, ring.ratioY)), 0);
         const outerRadius = toDimension(this.options.radius, maxRadius);
-        const innerRadius = Math.max(outerRadius * cutout, 0);
+        const innerRadius = Math.max(Math.min(toDimension(this.options.cutout, outerRadius), outerRadius), 0);
+        const { offsetX, offsetY } = getRatioAndOffset(rotation, circumference, innerRadius / outerRadius || 0);
         const radiusLength = (outerRadius - innerRadius) / this._getVisibleDatasetWeightTotal();
         this.offsetX = offsetX * outerRadius;
         this.offsetY = offsetY * outerRadius;
@@ -2322,7 +3877,7 @@ class LineController extends DatasetController {
     }
     updateElements(points, start, count, mode) {
         const reset = mode === 'reset';
-        const { iScale, vScale, _stacked, _dataset } = this._cachedMeta;
+        const { iScale, vScale, _stacked } = this._cachedMeta;
         const { sharedOptions, includeOptions } = this._getSharedOptions(start, mode);
         const iAxis = iScale.axis;
         const vAxis = vScale.axis;
@@ -2347,7 +3902,7 @@ class LineController extends DatasetController {
             properties.stop = i > 0 && Math.abs(parsed[iAxis] - prevParsed[iAxis]) > maxGapLength;
             if (segment) {
                 properties.parsed = parsed;
-                properties.raw = _dataset.data[i];
+                properties.raw = getRaw(this, i);
             }
             if (includeOptions) {
                 properties.options = sharedOptions || this.resolveDataElementOptions(i, point.active ? 'active' : mode);
@@ -2409,10 +3964,10 @@ class PolarAreaController extends DatasetController {
             legend: {
                 labels: {
                     generateLabels (chart) {
-                        const data = chart.data;
-                        if (data.labels.length && data.datasets.length) {
+                        const { labels, datasets } = chart.data || {};
+                        if (labels && labels.length && datasets && datasets.length) {
                             const { labels: { pointStyle, color } } = chart.legend.options;
-                            return data.labels.map((label, i)=>{
+                            return labels.map((label, i)=>{
                                 const meta = chart.getDatasetMeta(0);
                                 const style = meta.controller.getStyle(i);
                                 return {
@@ -2620,7 +4175,7 @@ class RadarController extends DatasetController {
         const points = meta.data || [];
         const labels = meta.iScale.getLabels();
         line.points = points;
-        if (mode !== 'resize') {
+        if (mode !== 'resize' || !line.options) {
             const options = this.resolveDatasetElementOptions(mode);
             if (!this.options.showLine) {
                 options.borderWidth = 0;
@@ -2652,6 +4207,11 @@ class RadarController extends DatasetController {
             };
             this.updateElement(point, i, properties, mode);
         }
+    }
+    draw() {
+        const { dataset: line, iScale } = this._cachedMeta;
+        line.updateControlPoints(this.chart.chartArea, iScale.axis);
+        super.draw();
     }
 }
 
@@ -2734,7 +4294,7 @@ class ScatterController extends DatasetController {
     }
     updateElements(points, start, count, mode) {
         const reset = mode === 'reset';
-        const { iScale, vScale, _stacked, _dataset } = this._cachedMeta;
+        const { iScale, vScale, _stacked } = this._cachedMeta;
         const firstOpts = this.resolveDataElementOptions(start, mode);
         const sharedOptions = this.getSharedOptions(firstOpts);
         const includeOptions = this.includeOptions(mode, sharedOptions);
@@ -2755,7 +4315,7 @@ class ScatterController extends DatasetController {
             properties.stop = i > 0 && Math.abs(parsed[iAxis] - prevParsed[iAxis]) > maxGapLength;
             if (segment) {
                 properties.parsed = parsed;
-                properties.raw = _dataset.data[i];
+                properties.raw = getRaw(this, i);
             }
             if (includeOptions) {
                 properties.options = sharedOptions || this.resolveDataElementOptions(i, point.active ? 'active' : mode);
@@ -2785,6 +4345,13 @@ class ScatterController extends DatasetController {
         const firstPoint = data[0].size(this.resolveDataElementOptions(0));
         const lastPoint = data[data.length - 1].size(this.resolveDataElementOptions(data.length - 1));
         return Math.max(border, firstPoint, lastPoint) / 2;
+    }
+    draw() {
+        const { dataset: line, iScale } = this._cachedMeta;
+        if (line) {
+            line.updateControlPoints(this.chart.chartArea, iScale.axis);
+        }
+        super.draw();
     }
 }
 
@@ -2841,6 +4408,14 @@ var adapters = {
 function getAreaCenter(element, area, useFinalPosition) {
     return element._getAreaCenter ? element._getAreaCenter(area, useFinalPosition) : undefined;
 }
+ function distanceToDefined(parsed, axis, start, step) {
+    for(let i = start; i >= 0 && i < parsed.length; i += step){
+        if (!isNullOrUndef(parsed[i][axis])) {
+            return Math.abs(i - start);
+        }
+    }
+    return 0;
+}
  function binarySearch(metaset, axis, value, intersect) {
     const { controller, data, _sorted } = metaset;
     const iScale = controller._cachedMeta.iScale;
@@ -2852,18 +4427,17 @@ function getAreaCenter(element, area, useFinalPosition) {
             if (spanGaps) {
                 const { vScale } = controller._cachedMeta;
                 const { _parsed } = metaset;
-                const distanceToDefinedLo = _parsed.slice(0, result.lo + 1).reverse().findIndex((point)=>!isNullOrUndef(point[vScale.axis]));
-                result.lo -= Math.max(0, distanceToDefinedLo);
-                const distanceToDefinedHi = _parsed.slice(result.hi).findIndex((point)=>!isNullOrUndef(point[vScale.axis]));
-                result.hi += Math.max(0, distanceToDefinedHi);
+                result.lo -= distanceToDefined(_parsed, vScale.axis, Math.min(result.lo, _parsed.length - 1), -1);
+                result.hi += distanceToDefined(_parsed, vScale.axis, result.hi, 1);
             }
             return result;
         } else if (controller._sharedOptions) {
             const el = data[0];
             const range = typeof el.getRange === 'function' && el.getRange(axis);
             if (range) {
-                const start = lookupMethod(data, axis, value - range);
-                const end = lookupMethod(data, axis, value + range);
+                const delta = iScale._reversePixels ? -range : range;
+                const start = lookupMethod(data, axis, value - delta);
+                const end = lookupMethod(data, axis, value + delta);
                 return {
                     lo: start.lo,
                     hi: end.hi
@@ -2910,7 +4484,7 @@ function getAreaCenter(element, area, useFinalPosition) {
         }
         if (!includeInvisible) {
             const areaCenter = getAreaCenter(element, chart.chartArea, useFinalPosition);
-            const visible = areaCenter === undefined ? _isPointInArea(element, chart.chartArea, 0) : areaCenter !== null;
+            const visible = areaCenter === undefined ? _isPointInArea(element, chart.chartArea, 0) || _isPointInArea(element.getCenterPoint(useFinalPosition), chart.chartArea, 0) : areaCenter !== null;
             if (!visible) {
                 return;
             }
@@ -2927,17 +4501,17 @@ function getAreaCenter(element, area, useFinalPosition) {
  function getNearestRadialItems(chart, position, axis, useFinalPosition) {
     let items = [];
     function evaluationFunc(element, datasetIndex, index) {
-        const { startAngle, endAngle, circumference } = element.getProps([
+        const arc = element.getProps([
+            'x',
+            'y',
             'startAngle',
             'endAngle',
             'circumference'
         ], useFinalPosition);
-        const { angle } = getAngleFromPoint(element, {
-            x: position.x,
-            y: position.y
-        });
+        const { startAngle, endAngle, circumference } = arc;
+        const { angle } = getAngleFromPoint(arc, position);
         const fullCircle = valueOrDefault(circumference, endAngle - startAngle) >= TAU;
-        if (fullCircle || _angleBetween(angle, startAngle, endAngle)) {
+        if (fullCircle || startAngle !== endAngle && _angleBetween(angle, startAngle, endAngle)) {
             items.push({
                 element,
                 datasetIndex,
@@ -2990,7 +4564,7 @@ function getAreaCenter(element, area, useFinalPosition) {
             });
         }
     }
-    evaluateInteractionItems(chart, axis, position, evaluationFunc);
+    evaluateInteractionItems(chart, axis, position, evaluationFunc, intersect);
     return items;
 }
  function getNearestItems(chart, position, axis, intersect, useFinalPosition, includeInvisible) {
@@ -3012,7 +4586,7 @@ function getAreaCenter(element, area, useFinalPosition) {
             });
             intersectsItem = intersectsItem || element.inRange(position.x, position.y, useFinalPosition);
         }
-    });
+    }, true);
     if (intersect && !intersectsItem) {
         return [];
     }
@@ -3465,6 +5039,11 @@ const EXPANDO_KEY = '$chartjs';
     pointerout: 'mouseout'
 };
 const isNullOrEmpty = (value)=>value === null || value === '';
+function setRenderSize(canvas, dimension, size) {
+    if (size !== undefined && canvas[dimension] !== size) {
+        canvas[dimension] = size;
+    }
+}
  function initCanvas(canvas, aspectRatio) {
     const style = canvas.style;
     const renderHeight = canvas.getAttribute('height');
@@ -3474,6 +5053,7 @@ const isNullOrEmpty = (value)=>value === null || value === '';
             height: renderHeight,
             width: renderWidth,
             style: {
+                boxSizing: style.boxSizing,
                 display: style.display,
                 height: style.height,
                 width: style.width
@@ -3483,20 +5063,11 @@ const isNullOrEmpty = (value)=>value === null || value === '';
     style.display = style.display || 'block';
     style.boxSizing = style.boxSizing || 'border-box';
     if (isNullOrEmpty(renderWidth)) {
-        const displayWidth = readUsedSize(canvas, 'width');
-        if (displayWidth !== undefined) {
-            canvas.width = displayWidth;
-        }
+        setRenderSize(canvas, 'width', readUsedSize(canvas, 'width'));
     }
     if (isNullOrEmpty(renderHeight)) {
-        if (canvas.style.height === '') {
-            canvas.height = canvas.width / (aspectRatio || 2);
-        } else {
-            const displayHeight = readUsedSize(canvas, 'height');
-            if (displayHeight !== undefined) {
-                canvas.height = displayHeight;
-            }
-        }
+        const height = style.height === '' ? canvas.width / (aspectRatio || 2) : readUsedSize(canvas, 'height');
+        setRenderSize(canvas, 'height', height);
     }
     return canvas;
 }
@@ -3583,6 +5154,7 @@ function onWindowResize() {
 }
 function listenDevicePixelRatioChanges(chart, resize) {
     if (!drpListeningCharts.size) {
+        oldDevicePixelRatio = window.devicePixelRatio;
         window.addEventListener('resize', onWindowResize);
     }
     drpListeningCharts.set(chart, resize);
@@ -3629,11 +5201,15 @@ function releaseObserver(chart, type, observer) {
 }
 function createProxyAndListen(chart, type, listener) {
     const canvas = chart.canvas;
-    const proxy = throttled((event)=>{
-        if (chart.ctx !== null) {
-            listener(fromNativeEvent(event, chart));
-        }
-    }, chart);
+    let count = 0;
+    const proxy = (event)=>{
+        const id = ++count;
+        requestAnimFrame(()=>{
+            if (id === count && chart.ctx !== null) {
+                listener(fromNativeEvent(event, chart));
+            }
+        });
+    };
     addListener(canvas, type, proxy);
     return proxy;
 }
@@ -3651,6 +5227,7 @@ function createProxyAndListen(chart, type, listener) {
         if (!canvas[EXPANDO_KEY]) {
             return false;
         }
+        canvas.width = 0;
         const initial = canvas[EXPANDO_KEY].initial;
         [
             'height',
@@ -3667,7 +5244,6 @@ function createProxyAndListen(chart, type, listener) {
         Object.keys(style).forEach((key)=>{
             canvas.style[key] = style[key];
         });
-        canvas.width = canvas.width;
         delete canvas[EXPANDO_KEY];
         return true;
     }
@@ -3714,1437 +5290,6 @@ function _detectPlatform(canvas) {
         return BasicPlatform;
     }
     return DomPlatform;
-}
-
-class Element {
-    static defaults = {};
-    static defaultRoutes = undefined;
-    x;
-    y;
-    active = false;
-    options;
-    $animations;
-    tooltipPosition(useFinalPosition) {
-        const { x, y } = this.getProps([
-            'x',
-            'y'
-        ], useFinalPosition);
-        return {
-            x,
-            y
-        };
-    }
-    hasValue() {
-        return isNumber(this.x) && isNumber(this.y);
-    }
-    getProps(props, final) {
-        const anims = this.$animations;
-        if (!final || !anims) {
-            return this;
-        }
-        const ret = {};
-        props.forEach((prop)=>{
-            ret[prop] = anims[prop] && anims[prop].active() ? anims[prop]._to : this[prop];
-        });
-        return ret;
-    }
-}
-
-function autoSkip(scale, ticks) {
-    const tickOpts = scale.options.ticks;
-    const determinedMaxTicks = determineMaxTicks(scale, ticks);
-    const ticksLimit = Math.min(tickOpts.maxTicksLimit || determinedMaxTicks, determinedMaxTicks);
-    const majorIndices = tickOpts.major.enabled ? getMajorIndices(ticks) : [];
-    const numMajorIndices = majorIndices.length;
-    const newTicks = [];
-    if (numMajorIndices > ticksLimit) {
-        skipMajors(ticks, newTicks, majorIndices, numMajorIndices / ticksLimit);
-        return newTicks;
-    }
-    const step = Math.ceil(calculateSpacing(majorIndices, ticks, ticksLimit));
-    if (numMajorIndices === 0) {
-        skip((i)=>newTicks.push(ticks[i]), step, 0, ticks.length - 1);
-        return newTicks;
-    }
-    if (isDescending(ticks)) {
-        const lastIndex = ticks.length - 1;
-        mirror(majorIndices, ticks.length);
-        keepFromMajors(ticks.length, majorIndices, step, (i)=>newTicks.push(ticks[lastIndex - i]));
-        return newTicks.reverse();
-    }
-    keepFromMajors(ticks.length, majorIndices, step, (i)=>newTicks.push(ticks[i]));
-    return newTicks;
-}
- function keepFromMajors(count, majorIndices, step, keep) {
-    const numMajorIndices = majorIndices.length;
-    const first = majorIndices[0];
-    const last = majorIndices[numMajorIndices - 1];
-    const avgMajorSpacing = numMajorIndices > 1 ? Math.round((last - first) / (numMajorIndices - 1)) : null;
-    const headStart = avgMajorSpacing === null ? 0 : Math.max(first - avgMajorSpacing, 0);
-    const tailEnd = avgMajorSpacing === null ? count - 1 : last + avgMajorSpacing - step;
-    skip(keep, step, first - Math.floor((first - headStart) / step) * step, first - step);
-    for(let i = 0; i < numMajorIndices; i++){
-        const end = i < numMajorIndices - 1 ? majorIndices[i + 1] - step : tailEnd;
-        skip(keep, step, majorIndices[i], Math.min(Math.max(end, majorIndices[i]), count - 1));
-    }
-}
- function mirror(indices, length) {
-    indices.reverse();
-    for(let i = 0; i < indices.length; i++){
-        indices[i] = length - 1 - indices[i];
-    }
-}
- function isDescending(ticks) {
-    const first = ticks[0].value;
-    const last = ticks[ticks.length - 1].value;
-    return typeof first === 'number' && typeof last === 'number' && first > last;
-}
- function determineMaxTicks(scale, ticks) {
-    const offset = scale.options.offset;
-    const tickLength = scale._tickSize();
-    const maxScale = scale._length / tickLength + (offset ? 0 : 1);
-    const maxChart = scale._maxLength / tickLength;
-    const maxTicks = Math.floor(Math.min(maxScale, maxChart));
-    const fromValues = countFromValues(scale, ticks, tickLength);
-    return Number.isFinite(fromValues) ? Math.min(maxTicks, fromValues) : maxTicks;
-}
- function countFromValues(scale, ticks, tickLength) {
-    if (!ticks.length) {
-        return NaN;
-    }
-    const first = toAxis(scale, ticks[0].value);
-    const last = toAxis(scale, ticks[ticks.length - 1].value);
-    const room = Math.abs(last - first) / scale._valueRange * scale._length / tickLength;
-    return Math.floor(room * (1 + 1e-9)) + 1;
-}
- function toAxis(scale, value) {
-    return scale._valueToAxis ? scale._valueToAxis(value) : +value;
-}
- function calculateSpacing(majorIndices, ticks, ticksLimit) {
-    const evenMajorSpacing = getEvenSpacing(majorIndices);
-    const spacing = ticks.length / ticksLimit;
-    if (!evenMajorSpacing) {
-        return Math.max(spacing, 1);
-    }
-    for (const factor of _factorize(evenMajorSpacing)){
-        if (factor > spacing) {
-            return factor;
-        }
-    }
-    return Math.max(spacing, 1);
-}
- function getMajorIndices(ticks) {
-    const result = [];
-    let i, ilen;
-    for(i = 0, ilen = ticks.length; i < ilen; i++){
-        if (ticks[i].major) {
-            result.push(i);
-        }
-    }
-    return result;
-}
- function skipMajors(ticks, newTicks, majorIndices, spacing) {
-    let count = 0;
-    let next = majorIndices[0];
-    let i;
-    spacing = Math.ceil(spacing);
-    for(i = 0; i < ticks.length; i++){
-        if (i === next) {
-            newTicks.push(ticks[i]);
-            count++;
-            next = majorIndices[count * spacing];
-        }
-    }
-}
- function skip(keep, step, start, end) {
-    for(let i = start; i <= end; i += step){
-        keep(i);
-    }
-}
- function getEvenSpacing(arr) {
-    const len = arr.length;
-    let i, diff;
-    if (len < 2) {
-        return false;
-    }
-    for(diff = arr[1] - arr[0], i = 2; i < len; ++i){
-        if (arr[i] - arr[i - 1] !== diff) {
-            return false;
-        }
-    }
-    return diff;
-}
-
-const reverseAlign = (align)=>align === 'left' ? 'right' : align === 'right' ? 'left' : align;
-const offsetFromEdge = (scale, edge, offset)=>edge === 'top' || edge === 'left' ? scale[edge] + offset : scale[edge] - offset;
-const getTicksLimit = (ticksLength, maxTicksLimit)=>Math.min(maxTicksLimit || ticksLength, ticksLength);
- function sample(arr, numItems) {
-    const result = [];
-    const increment = arr.length / numItems;
-    const len = arr.length;
-    let i = 0;
-    for(; i < len; i += increment){
-        result.push(arr[Math.floor(i)]);
-    }
-    return result;
-}
- function getPixelForGridLine(scale, index, offsetGridLines) {
-    const length = scale.ticks.length;
-    const validIndex = Math.min(index, length - 1);
-    const start = scale._startPixel;
-    const end = scale._endPixel;
-    const epsilon = 1e-6;
-    let lineValue = scale.getPixelForTick(validIndex);
-    let offset;
-    if (offsetGridLines) {
-        if (length === 1) {
-            offset = Math.max(lineValue - start, end - lineValue);
-        } else if (index === 0) {
-            offset = (scale.getPixelForTick(1) - lineValue) / 2;
-        } else {
-            offset = (lineValue - scale.getPixelForTick(validIndex - 1)) / 2;
-        }
-        lineValue += validIndex < index ? offset : -offset;
-        if (lineValue < start - epsilon || lineValue > end + epsilon) {
-            return;
-        }
-    }
-    return lineValue;
-}
- function garbageCollect(caches, length) {
-    each(caches, (cache)=>{
-        const gc = cache.gc;
-        const gcLen = gc.length / 2;
-        let i;
-        if (gcLen > length) {
-            for(i = 0; i < gcLen; ++i){
-                delete cache.data[gc[i]];
-            }
-            gc.splice(0, gcLen);
-        }
-    });
-}
- function getTickMarkLength(options) {
-    return options.drawTicks ? options.tickLength : 0;
-}
- function getTitleHeight(options, fallback) {
-    if (!options.display) {
-        return 0;
-    }
-    const font = toFont(options.font, fallback);
-    const padding = toPadding(options.padding);
-    const lines = isArray(options.text) ? options.text.length : 1;
-    return lines * font.lineHeight + padding.height;
-}
-function createScaleContext(parent, scale) {
-    return createContext(parent, {
-        scale,
-        type: 'scale'
-    });
-}
-function createTickContext(parent, index, tick) {
-    return createContext(parent, {
-        tick,
-        index,
-        type: 'tick'
-    });
-}
-function titleAlign(align, rotation) {
-    const textAlign = _toLeftRightCenter(align);
-    return rotation > 0 ? reverseAlign(textAlign) : textAlign;
-}
-function titleArgs(scale, offset, position, align) {
-    const { top, left, bottom, right, chart } = scale;
-    const { chartArea, scales } = chart;
-    let rotation = 0;
-    let maxWidth, titleX, titleY;
-    const height = bottom - top;
-    const width = right - left;
-    if (scale.isHorizontal()) {
-        titleX = _alignStartEnd(align, left, right);
-        if (isObject(position)) {
-            const positionAxisID = Object.keys(position)[0];
-            const value = position[positionAxisID];
-            titleY = scales[positionAxisID].getPixelForValue(value) + height - offset;
-        } else if (position === 'center') {
-            titleY = (chartArea.bottom + chartArea.top) / 2 + height - offset;
-        } else {
-            titleY = offsetFromEdge(scale, position, offset);
-        }
-        maxWidth = right - left;
-    } else {
-        if (isObject(position)) {
-            const positionAxisID = Object.keys(position)[0];
-            const value = position[positionAxisID];
-            titleX = scales[positionAxisID].getPixelForValue(value) - width + offset;
-        } else if (position === 'center') {
-            titleX = (chartArea.left + chartArea.right) / 2 - width + offset;
-        } else {
-            titleX = offsetFromEdge(scale, position, offset);
-        }
-        titleY = _alignStartEnd(align, bottom, top);
-        rotation = position === 'left' ? -HALF_PI : HALF_PI;
-    }
-    return {
-        titleX,
-        titleY,
-        maxWidth,
-        rotation
-    };
-}
-class Scale extends Element {
-    constructor(cfg){
-        super();
-         this.id = cfg.id;
-         this.type = cfg.type;
-         this.options = undefined;
-         this.ctx = cfg.ctx;
-         this.chart = cfg.chart;
-         this.top = undefined;
-         this.bottom = undefined;
-         this.left = undefined;
-         this.right = undefined;
-         this.width = undefined;
-         this.height = undefined;
-        this._margins = {
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0
-        };
-         this.maxWidth = undefined;
-         this.maxHeight = undefined;
-         this.paddingTop = undefined;
-         this.paddingBottom = undefined;
-         this.paddingLeft = undefined;
-         this.paddingRight = undefined;
-         this.axis = undefined;
-         this.labelRotation = undefined;
-        this.min = undefined;
-        this.max = undefined;
-        this._range = undefined;
-         this.ticks = [];
-         this._gridLineItems = null;
-         this._labelItems = null;
-         this._labelSizes = null;
-        this._length = 0;
-        this._maxLength = 0;
-        this._longestTextCache = {};
-         this._startPixel = undefined;
-         this._endPixel = undefined;
-        this._reversePixels = false;
-        this._userMax = undefined;
-        this._userMin = undefined;
-        this._suggestedMax = undefined;
-        this._suggestedMin = undefined;
-        this._ticksLength = 0;
-        this._borderValue = 0;
-        this._cache = {};
-        this._dataLimitsCached = false;
-        this.$context = undefined;
-    }
- init(options) {
-        this.options = options.setContext(this.getContext());
-        this.axis = options.axis;
-        this._userMin = this.parse(options.min);
-        this._userMax = this.parse(options.max);
-        this._suggestedMin = this.parse(options.suggestedMin);
-        this._suggestedMax = this.parse(options.suggestedMax);
-    }
- parse(raw, index) {
-        return raw;
-    }
- getUserBounds() {
-        let { _userMin, _userMax, _suggestedMin, _suggestedMax } = this;
-        _userMin = finiteOrDefault(_userMin, Number.POSITIVE_INFINITY);
-        _userMax = finiteOrDefault(_userMax, Number.NEGATIVE_INFINITY);
-        _suggestedMin = finiteOrDefault(_suggestedMin, Number.POSITIVE_INFINITY);
-        _suggestedMax = finiteOrDefault(_suggestedMax, Number.NEGATIVE_INFINITY);
-        return {
-            min: finiteOrDefault(_userMin, _suggestedMin),
-            max: finiteOrDefault(_userMax, _suggestedMax),
-            minDefined: isNumberFinite(_userMin),
-            maxDefined: isNumberFinite(_userMax)
-        };
-    }
- getMinMax(canStack) {
-        let { min, max, minDefined, maxDefined } = this.getUserBounds();
-        let range;
-        if (minDefined && maxDefined) {
-            return {
-                min,
-                max
-            };
-        }
-        const metas = this.getMatchingVisibleMetas();
-        for(let i = 0, ilen = metas.length; i < ilen; ++i){
-            range = metas[i].controller.getMinMax(this, canStack);
-            if (!minDefined) {
-                min = Math.min(min, range.min);
-            }
-            if (!maxDefined) {
-                max = Math.max(max, range.max);
-            }
-        }
-        min = maxDefined && min > max ? max : min;
-        max = minDefined && min > max ? min : max;
-        return {
-            min: finiteOrDefault(min, finiteOrDefault(max, min)),
-            max: finiteOrDefault(max, finiteOrDefault(min, max))
-        };
-    }
- getPadding() {
-        return {
-            left: this.paddingLeft || 0,
-            top: this.paddingTop || 0,
-            right: this.paddingRight || 0,
-            bottom: this.paddingBottom || 0
-        };
-    }
- getTicks() {
-        return this.ticks;
-    }
- getLabels() {
-        const data = this.chart.data;
-        return this.options.labels || (this.isHorizontal() ? data.xLabels : data.yLabels) || data.labels || [];
-    }
- getLabelItems(chartArea = this.chart.chartArea) {
-        const items = this._labelItems || (this._labelItems = this._computeLabelItems(chartArea));
-        return items;
-    }
-    beforeLayout() {
-        this._cache = {};
-        this._dataLimitsCached = false;
-    }
-    beforeUpdate() {
-        callback(this.options.beforeUpdate, [
-            this
-        ]);
-    }
- update(maxWidth, maxHeight, margins) {
-        const { beginAtZero, grace, ticks: tickOpts } = this.options;
-        const sampleSize = tickOpts.sampleSize;
-        this.beforeUpdate();
-        this.maxWidth = maxWidth;
-        this.maxHeight = maxHeight;
-        this._margins = margins = Object.assign({
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0
-        }, margins);
-        this.ticks = null;
-        this._labelSizes = null;
-        this._gridLineItems = null;
-        this._labelItems = null;
-        this.beforeSetDimensions();
-        this.setDimensions();
-        this.afterSetDimensions();
-        this._maxLength = this.isHorizontal() ? this.width + margins.left + margins.right : this.height + margins.top + margins.bottom;
-        if (!this._dataLimitsCached) {
-            this.beforeDataLimits();
-            this.determineDataLimits();
-            this.afterDataLimits();
-            const range = _addGrace(this, grace, beginAtZero);
-            const { minDefined, maxDefined } = this.getUserBounds();
-            this._range = {
-                min: minDefined ? this.min : range.min,
-                max: maxDefined ? this.max : range.max
-            };
-            this._dataLimitsCached = true;
-        }
-        this.beforeBuildTicks();
-        this.ticks = this.buildTicks() || [];
-        this.afterBuildTicks();
-        const samplingEnabled = sampleSize < this.ticks.length;
-        this._convertTicksToLabels(samplingEnabled ? sample(this.ticks, sampleSize) : this.ticks);
-        this.configure();
-        this.beforeCalculateLabelRotation();
-        this.calculateLabelRotation();
-        this.afterCalculateLabelRotation();
-        if (tickOpts.display && (tickOpts.autoSkip || tickOpts.source === 'auto')) {
-            this.ticks = autoSkip(this, this.ticks);
-            this._labelSizes = null;
-            this.afterAutoSkip();
-        }
-        if (samplingEnabled) {
-            this._convertTicksToLabels(this.ticks);
-        }
-        this.beforeFit();
-        this.fit();
-        this.afterFit();
-        this.afterUpdate();
-    }
- configure() {
-        let reversePixels = this.options.reverse;
-        let startPixel, endPixel;
-        if (this.isHorizontal()) {
-            startPixel = this.left;
-            endPixel = this.right;
-        } else {
-            startPixel = this.top;
-            endPixel = this.bottom;
-            reversePixels = !reversePixels;
-        }
-        this._startPixel = startPixel;
-        this._endPixel = endPixel;
-        this._reversePixels = reversePixels;
-        this._length = endPixel - startPixel;
-        this._alignToPixels = this.options.alignToPixels;
-    }
-    afterUpdate() {
-        callback(this.options.afterUpdate, [
-            this
-        ]);
-    }
-    beforeSetDimensions() {
-        callback(this.options.beforeSetDimensions, [
-            this
-        ]);
-    }
-    setDimensions() {
-        if (this.isHorizontal()) {
-            this.width = this.maxWidth;
-            this.left = 0;
-            this.right = this.width;
-        } else {
-            this.height = this.maxHeight;
-            this.top = 0;
-            this.bottom = this.height;
-        }
-        this.paddingLeft = 0;
-        this.paddingTop = 0;
-        this.paddingRight = 0;
-        this.paddingBottom = 0;
-    }
-    afterSetDimensions() {
-        callback(this.options.afterSetDimensions, [
-            this
-        ]);
-    }
-    _callHooks(name) {
-        this.chart.notifyPlugins(name, this.getContext());
-        callback(this.options[name], [
-            this
-        ]);
-    }
-    beforeDataLimits() {
-        this._callHooks('beforeDataLimits');
-    }
-    determineDataLimits() {}
-    afterDataLimits() {
-        this._callHooks('afterDataLimits');
-    }
-    beforeBuildTicks() {
-        this._callHooks('beforeBuildTicks');
-    }
- buildTicks() {
-        return [];
-    }
-    afterBuildTicks() {
-        this._callHooks('afterBuildTicks');
-    }
-    beforeTickToLabelConversion() {
-        callback(this.options.beforeTickToLabelConversion, [
-            this
-        ]);
-    }
- generateTickLabels(ticks) {
-        const tickOpts = this.options.ticks;
-        let i, ilen, tick;
-        for(i = 0, ilen = ticks.length; i < ilen; i++){
-            tick = ticks[i];
-            tick.label = callback(tickOpts.callback, [
-                tick.value,
-                i,
-                ticks
-            ], this);
-        }
-    }
-    afterTickToLabelConversion() {
-        callback(this.options.afterTickToLabelConversion, [
-            this
-        ]);
-    }
-    beforeCalculateLabelRotation() {
-        callback(this.options.beforeCalculateLabelRotation, [
-            this
-        ]);
-    }
-    calculateLabelRotation() {
-        const options = this.options;
-        const tickOpts = options.ticks;
-        const numTicks = getTicksLimit(this.ticks.length, options.ticks.maxTicksLimit);
-        const minRotation = tickOpts.minRotation || 0;
-        const maxRotation = tickOpts.maxRotation;
-        let labelRotation = minRotation;
-        let tickWidth, maxHeight, maxLabelDiagonal;
-        if (!this._isVisible() || !tickOpts.display || minRotation >= maxRotation || numTicks <= 1 || !this.isHorizontal()) {
-            this.labelRotation = minRotation;
-            return;
-        }
-        const labelSizes = this._getLabelSizes();
-        const maxLabelWidth = labelSizes.widest.width;
-        const maxLabelHeight = labelSizes.highest.height;
-        const maxWidth = _limitValue(this.chart.width - maxLabelWidth, 0, this.maxWidth);
-        tickWidth = options.offset ? this.maxWidth / numTicks : maxWidth / (numTicks - 1);
-        if (maxLabelWidth + 6 > tickWidth) {
-            tickWidth = maxWidth / (numTicks - (options.offset ? 0.5 : 1));
-            maxHeight = this.maxHeight - getTickMarkLength(options.grid) - tickOpts.padding - getTitleHeight(options.title, this.chart.options.font);
-            maxLabelDiagonal = Math.sqrt(maxLabelWidth * maxLabelWidth + maxLabelHeight * maxLabelHeight);
-            labelRotation = toDegrees(Math.min(Math.asin(_limitValue((labelSizes.highest.height + 6) / tickWidth, -1, 1)), Math.asin(_limitValue(maxHeight / maxLabelDiagonal, -1, 1)) - Math.asin(_limitValue(maxLabelHeight / maxLabelDiagonal, -1, 1))));
-            labelRotation = Math.max(minRotation, Math.min(maxRotation, labelRotation));
-        }
-        this.labelRotation = labelRotation;
-    }
-    afterCalculateLabelRotation() {
-        callback(this.options.afterCalculateLabelRotation, [
-            this
-        ]);
-    }
-    afterAutoSkip() {}
-    beforeFit() {
-        callback(this.options.beforeFit, [
-            this
-        ]);
-    }
-    fit() {
-        const minSize = {
-            width: 0,
-            height: 0
-        };
-        const { chart, options: { ticks: tickOpts, title: titleOpts, grid: gridOpts } } = this;
-        const display = this._isVisible();
-        const isHorizontal = this.isHorizontal();
-        if (display) {
-            const titleHeight = getTitleHeight(titleOpts, chart.options.font);
-            if (isHorizontal) {
-                minSize.width = this.maxWidth;
-                minSize.height = getTickMarkLength(gridOpts) + titleHeight;
-            } else {
-                minSize.height = this.maxHeight;
-                minSize.width = getTickMarkLength(gridOpts) + titleHeight;
-            }
-            if (tickOpts.display && this.ticks.length) {
-                const { first, last, widest, highest } = this._getLabelSizes();
-                const tickPadding = tickOpts.padding * 2;
-                const angleRadians = toRadians(this.labelRotation);
-                const cos = Math.cos(angleRadians);
-                const sin = Math.sin(angleRadians);
-                if (isHorizontal) {
-                    const labelHeight = tickOpts.mirror ? 0 : sin * widest.width + cos * highest.height;
-                    minSize.height = Math.min(this.maxHeight, minSize.height + labelHeight + tickPadding);
-                } else {
-                    const labelWidth = tickOpts.mirror ? 0 : cos * widest.width + sin * highest.height;
-                    minSize.width = Math.min(this.maxWidth, minSize.width + labelWidth + tickPadding);
-                }
-                this._calculatePadding(first, last, sin, cos);
-            }
-        }
-        this._handleMargins();
-        if (isHorizontal) {
-            this.width = this._length = chart.width - this._margins.left - this._margins.right;
-            this.height = minSize.height;
-        } else {
-            this.width = minSize.width;
-            this.height = this._length = chart.height - this._margins.top - this._margins.bottom;
-        }
-    }
-    _calculatePadding(first, last, sin, cos) {
-        const { ticks: { align, padding }, position } = this.options;
-        const isRotated = this.labelRotation !== 0;
-        const labelsBelowTicks = position !== 'top' && this.axis === 'x';
-        if (this.isHorizontal()) {
-            const offsetLeft = this.getPixelForTick(0) - this.left;
-            const offsetRight = this.right - this.getPixelForTick(this.ticks.length - 1);
-            let paddingLeft = 0;
-            let paddingRight = 0;
-            if (isRotated) {
-                if (labelsBelowTicks) {
-                    paddingLeft = cos * first.width;
-                    paddingRight = sin * last.height;
-                } else {
-                    paddingLeft = sin * first.height;
-                    paddingRight = cos * last.width;
-                }
-            } else if (align === 'start') {
-                paddingRight = last.width;
-            } else if (align === 'end') {
-                paddingLeft = first.width;
-            } else if (align !== 'inner') {
-                paddingLeft = first.width / 2;
-                paddingRight = last.width / 2;
-            }
-            this.paddingLeft = Math.max((paddingLeft - offsetLeft + padding) * this.width / (this.width - offsetLeft), 0);
-            this.paddingRight = Math.max((paddingRight - offsetRight + padding) * this.width / (this.width - offsetRight), 0);
-        } else {
-            let paddingTop = last.height / 2;
-            let paddingBottom = first.height / 2;
-            if (align === 'start') {
-                paddingTop = 0;
-                paddingBottom = first.height;
-            } else if (align === 'end') {
-                paddingTop = last.height;
-                paddingBottom = 0;
-            }
-            this.paddingTop = paddingTop + padding;
-            this.paddingBottom = paddingBottom + padding;
-        }
-    }
- _handleMargins() {
-        if (this._margins) {
-            this._margins.left = Math.max(this.paddingLeft, this._margins.left);
-            this._margins.top = Math.max(this.paddingTop, this._margins.top);
-            this._margins.right = Math.max(this.paddingRight, this._margins.right);
-            this._margins.bottom = Math.max(this.paddingBottom, this._margins.bottom);
-        }
-    }
-    afterFit() {
-        callback(this.options.afterFit, [
-            this
-        ]);
-    }
- isHorizontal() {
-        const { axis, position } = this.options;
-        return position === 'top' || position === 'bottom' || axis === 'x';
-    }
- isFullSize() {
-        return this.options.fullSize;
-    }
- _convertTicksToLabels(ticks) {
-        this.beforeTickToLabelConversion();
-        this.generateTickLabels(ticks);
-        let i, ilen, tick;
-        let count = 0;
-        for(i = 0, ilen = ticks.length; i < ilen; i++){
-            tick = ticks[i];
-            if (!isNullOrUndef(tick.label)) {
-                ticks[count++] = tick;
-            }
-        }
-        ticks.length = count;
-        this.afterTickToLabelConversion();
-    }
- _getLabelSizes() {
-        let labelSizes = this._labelSizes;
-        if (!labelSizes) {
-            const sampleSize = this.options.ticks.sampleSize;
-            let ticks = this.ticks;
-            if (sampleSize < ticks.length) {
-                ticks = sample(ticks, sampleSize);
-            }
-            this._labelSizes = labelSizes = this._computeLabelSizes(ticks, ticks.length, this.options.ticks.maxTicksLimit);
-        }
-        return labelSizes;
-    }
- _computeLabelSizes(ticks, length, maxTicksLimit) {
-        const { ctx, _longestTextCache: caches } = this;
-        const widths = [];
-        const heights = [];
-        const increment = Math.floor(length / getTicksLimit(length, maxTicksLimit));
-        let widestLabelSize = 0;
-        let highestLabelSize = 0;
-        let i, j, jlen, label, tickFont, fontString, cache, lineHeight, width, height, nestedLabel;
-        for(i = 0; i < length; i += increment){
-            label = ticks[i].label;
-            tickFont = this._resolveTickFontOptions(i);
-            ctx.font = fontString = tickFont.string;
-            cache = caches[fontString] = caches[fontString] || {
-                data: {},
-                gc: []
-            };
-            lineHeight = tickFont.lineHeight;
-            width = height = 0;
-            if (!isNullOrUndef(label) && !isArray(label)) {
-                width = _measureText(ctx, cache.data, cache.gc, width, label);
-                height = lineHeight;
-            } else if (isArray(label)) {
-                for(j = 0, jlen = label.length; j < jlen; ++j){
-                    nestedLabel =  label[j];
-                    if (!isNullOrUndef(nestedLabel) && !isArray(nestedLabel)) {
-                        width = _measureText(ctx, cache.data, cache.gc, width, nestedLabel);
-                        height += lineHeight;
-                    }
-                }
-            }
-            widths.push(width);
-            heights.push(height);
-            widestLabelSize = Math.max(width, widestLabelSize);
-            highestLabelSize = Math.max(height, highestLabelSize);
-        }
-        garbageCollect(caches, length);
-        const widest = widths.indexOf(widestLabelSize);
-        const highest = heights.indexOf(highestLabelSize);
-        const valueAt = (idx)=>({
-                width: widths[idx] || 0,
-                height: heights[idx] || 0
-            });
-        return {
-            first: valueAt(0),
-            last: valueAt(length - 1),
-            widest: valueAt(widest),
-            highest: valueAt(highest),
-            widths,
-            heights
-        };
-    }
- getLabelForValue(value) {
-        return value;
-    }
- getPixelForValue(value, index) {
-        return NaN;
-    }
- getValueForPixel(pixel) {}
- getPixelForTick(index) {
-        const ticks = this.ticks;
-        if (index < 0 || index > ticks.length - 1) {
-            return null;
-        }
-        return this.getPixelForValue(ticks[index].value);
-    }
- getPixelForDecimal(decimal) {
-        if (this._reversePixels) {
-            decimal = 1 - decimal;
-        }
-        const pixel = this._startPixel + decimal * this._length;
-        return _int16Range(this._alignToPixels ? _alignPixel(this.chart, pixel, 0) : pixel);
-    }
- getDecimalForPixel(pixel) {
-        const decimal = (pixel - this._startPixel) / this._length;
-        return this._reversePixels ? 1 - decimal : decimal;
-    }
- getBasePixel() {
-        return this.getPixelForValue(this.getBaseValue());
-    }
- getBaseValue() {
-        const { min, max } = this;
-        return min < 0 && max < 0 ? max : min > 0 && max > 0 ? min : 0;
-    }
- getContext(index) {
-        const ticks = this.ticks || [];
-        if (index >= 0 && index < ticks.length) {
-            const tick = ticks[index];
-            return tick.$context || (tick.$context = createTickContext(this.getContext(), index, tick));
-        }
-        return this.$context || (this.$context = createScaleContext(this.chart.getContext(), this));
-    }
- _tickSize() {
-        const optionTicks = this.options.ticks;
-        const rot = toRadians(this.labelRotation);
-        const cos = Math.abs(Math.cos(rot));
-        const sin = Math.abs(Math.sin(rot));
-        const labelSizes = this._getLabelSizes();
-        const padding = optionTicks.autoSkipPadding || 0;
-        const w = labelSizes ? labelSizes.widest.width + padding : 0;
-        const h = labelSizes ? labelSizes.highest.height + padding : 0;
-        return this.isHorizontal() ? h * cos > w * sin ? w / cos : h / sin : h * sin < w * cos ? h / cos : w / sin;
-    }
- _isVisible() {
-        const display = this.options.display;
-        if (display !== 'auto') {
-            return !!display;
-        }
-        return this.getMatchingVisibleMetas().length > 0;
-    }
- _computeGridLineItems(chartArea) {
-        const axis = this.axis;
-        const chart = this.chart;
-        const options = this.options;
-        const { grid, position, border } = options;
-        const offset = grid.offset;
-        const isHorizontal = this.isHorizontal();
-        const ticks = this.ticks;
-        const ticksLength = ticks.length + (offset ? 1 : 0);
-        const tl = getTickMarkLength(grid);
-        const items = [];
-        const borderOpts = border.setContext(this.getContext());
-        const axisWidth = borderOpts.display ? borderOpts.width : 0;
-        const axisHalfWidth = axisWidth / 2;
-        const alignBorderValue = function(pixel) {
-            return _alignPixel(chart, pixel, axisWidth);
-        };
-        let borderValue, i, lineValue, alignedLineValue;
-        let tx1, ty1, tx2, ty2, x1, y1, x2, y2;
-        if (position === 'top') {
-            borderValue = alignBorderValue(this.bottom);
-            ty1 = this.bottom - tl;
-            ty2 = borderValue - axisHalfWidth;
-            y1 = alignBorderValue(chartArea.top) + axisHalfWidth;
-            y2 = chartArea.bottom;
-        } else if (position === 'bottom') {
-            borderValue = alignBorderValue(this.top);
-            y1 = chartArea.top;
-            y2 = alignBorderValue(chartArea.bottom) - axisHalfWidth;
-            ty1 = borderValue + axisHalfWidth;
-            ty2 = this.top + tl;
-        } else if (position === 'left') {
-            borderValue = alignBorderValue(this.right);
-            tx1 = this.right - tl;
-            tx2 = borderValue - axisHalfWidth;
-            x1 = alignBorderValue(chartArea.left) + axisHalfWidth;
-            x2 = chartArea.right;
-        } else if (position === 'right') {
-            borderValue = alignBorderValue(this.left);
-            x1 = chartArea.left;
-            x2 = alignBorderValue(chartArea.right) - axisHalfWidth;
-            tx1 = borderValue + axisHalfWidth;
-            tx2 = this.left + tl;
-        } else if (axis === 'x') {
-            if (position === 'center') {
-                borderValue = alignBorderValue((chartArea.top + chartArea.bottom) / 2 + 0.5);
-            } else if (isObject(position)) {
-                const positionAxisID = Object.keys(position)[0];
-                const value = position[positionAxisID];
-                borderValue = alignBorderValue(this.chart.scales[positionAxisID].getPixelForValue(value));
-            }
-            y1 = chartArea.top;
-            y2 = chartArea.bottom;
-            ty1 = borderValue + axisHalfWidth;
-            ty2 = ty1 + tl;
-        } else if (axis === 'y') {
-            if (position === 'center') {
-                borderValue = alignBorderValue((chartArea.left + chartArea.right) / 2);
-            } else if (isObject(position)) {
-                const positionAxisID = Object.keys(position)[0];
-                const value = position[positionAxisID];
-                borderValue = alignBorderValue(this.chart.scales[positionAxisID].getPixelForValue(value));
-            }
-            tx1 = borderValue - axisHalfWidth;
-            tx2 = tx1 - tl;
-            x1 = chartArea.left;
-            x2 = chartArea.right;
-        }
-        const limit = valueOrDefault(options.ticks.maxTicksLimit, ticksLength);
-        const step = Math.max(1, Math.ceil(ticksLength / limit));
-        for(i = 0; i < ticksLength; i += step){
-            const context = this.getContext(i);
-            const optsAtIndex = grid.setContext(context);
-            const optsAtIndexBorder = border.setContext(context);
-            const lineWidth = optsAtIndex.lineWidth;
-            const lineColor = optsAtIndex.color;
-            const borderDash = optsAtIndexBorder.dash || [];
-            const borderDashOffset = optsAtIndexBorder.dashOffset;
-            const tickWidth = optsAtIndex.tickWidth;
-            const tickColor = optsAtIndex.tickColor;
-            const tickBorderDash = optsAtIndex.tickBorderDash || [];
-            const tickBorderDashOffset = optsAtIndex.tickBorderDashOffset;
-            lineValue = getPixelForGridLine(this, i, offset);
-            if (lineValue === undefined) {
-                continue;
-            }
-            alignedLineValue = _alignPixel(chart, lineValue, lineWidth);
-            if (isHorizontal) {
-                tx1 = tx2 = x1 = x2 = alignedLineValue;
-            } else {
-                ty1 = ty2 = y1 = y2 = alignedLineValue;
-            }
-            items.push({
-                tx1,
-                ty1,
-                tx2,
-                ty2,
-                x1,
-                y1,
-                x2,
-                y2,
-                width: lineWidth,
-                color: lineColor,
-                borderDash,
-                borderDashOffset,
-                tickWidth,
-                tickColor,
-                tickBorderDash,
-                tickBorderDashOffset
-            });
-        }
-        this._ticksLength = ticksLength;
-        this._borderValue = borderValue;
-        return items;
-    }
- _computeLabelItems(chartArea) {
-        const axis = this.axis;
-        const options = this.options;
-        const { position, ticks: optionTicks } = options;
-        const isHorizontal = this.isHorizontal();
-        const ticks = this.ticks;
-        const { align, crossAlign, padding, mirror } = optionTicks;
-        const tl = getTickMarkLength(options.grid);
-        const tickAndPadding = tl + padding;
-        const hTickAndPadding = mirror ? -padding : tickAndPadding;
-        const rotation = -toRadians(this.labelRotation);
-        const items = [];
-        let i, ilen, tick, label, x, y, textAlign, pixel, font, lineHeight, lineCount, textOffset;
-        let textBaseline = 'middle';
-        if (position === 'top') {
-            y = this.bottom - hTickAndPadding;
-            textAlign = this._getXAxisLabelAlignment();
-        } else if (position === 'bottom') {
-            y = this.top + hTickAndPadding;
-            textAlign = this._getXAxisLabelAlignment();
-        } else if (position === 'left') {
-            const ret = this._getYAxisLabelAlignment(tl);
-            textAlign = ret.textAlign;
-            x = ret.x;
-        } else if (position === 'right') {
-            const ret = this._getYAxisLabelAlignment(tl);
-            textAlign = ret.textAlign;
-            x = ret.x;
-        } else if (axis === 'x') {
-            if (position === 'center') {
-                y = (chartArea.top + chartArea.bottom) / 2 + tickAndPadding;
-            } else if (isObject(position)) {
-                const positionAxisID = Object.keys(position)[0];
-                const value = position[positionAxisID];
-                y = this.chart.scales[positionAxisID].getPixelForValue(value) + tickAndPadding;
-            }
-            textAlign = this._getXAxisLabelAlignment();
-        } else if (axis === 'y') {
-            if (position === 'center') {
-                x = (chartArea.left + chartArea.right) / 2 - tickAndPadding;
-            } else if (isObject(position)) {
-                const positionAxisID = Object.keys(position)[0];
-                const value = position[positionAxisID];
-                x = this.chart.scales[positionAxisID].getPixelForValue(value);
-            }
-            textAlign = this._getYAxisLabelAlignment(tl).textAlign;
-        }
-        if (axis === 'y') {
-            if (align === 'start') {
-                textBaseline = 'top';
-            } else if (align === 'end') {
-                textBaseline = 'bottom';
-            }
-        }
-        const labelSizes = this._getLabelSizes();
-        const lastTick = ticks.length - 1;
-        const firstTickOnRight = lastTick > 0 && this.getPixelForTick(0) > this.getPixelForTick(lastTick);
-        for(i = 0, ilen = ticks.length; i < ilen; ++i){
-            tick = ticks[i];
-            label = tick.label;
-            const optsAtIndex = optionTicks.setContext(this.getContext(i));
-            pixel = this.getPixelForTick(i) + optionTicks.labelOffset;
-            font = this._resolveTickFontOptions(i);
-            lineHeight = font.lineHeight;
-            lineCount = isArray(label) ? label.length : 1;
-            const halfCount = lineCount / 2;
-            const color = optsAtIndex.color;
-            const strokeColor = optsAtIndex.textStrokeColor;
-            const strokeWidth = optsAtIndex.textStrokeWidth;
-            let tickTextAlign = textAlign;
-            if (isHorizontal) {
-                x = pixel;
-                if (textAlign === 'inner') {
-                    if (i === ilen - 1) {
-                        tickTextAlign = !firstTickOnRight ? 'right' : 'left';
-                    } else if (i === 0) {
-                        tickTextAlign = !firstTickOnRight ? 'left' : 'right';
-                    } else {
-                        tickTextAlign = 'center';
-                    }
-                }
-                if (position === 'top') {
-                    if (crossAlign === 'near' || rotation !== 0) {
-                        textOffset = -lineCount * lineHeight + lineHeight / 2;
-                    } else if (crossAlign === 'center') {
-                        textOffset = -labelSizes.highest.height / 2 - halfCount * lineHeight + lineHeight;
-                    } else {
-                        textOffset = -labelSizes.highest.height + lineHeight / 2;
-                    }
-                } else {
-                    if (crossAlign === 'near' || rotation !== 0) {
-                        textOffset = lineHeight / 2;
-                    } else if (crossAlign === 'center') {
-                        textOffset = labelSizes.highest.height / 2 - halfCount * lineHeight;
-                    } else {
-                        textOffset = labelSizes.highest.height - lineCount * lineHeight;
-                    }
-                }
-                if (mirror) {
-                    textOffset *= -1;
-                }
-                if (rotation !== 0 && !optsAtIndex.showLabelBackdrop) {
-                    x += lineHeight / 2 * Math.sin(rotation);
-                }
-            } else {
-                y = pixel;
-                textOffset = (1 - lineCount) * lineHeight / 2;
-            }
-            let backdrop;
-            if (optsAtIndex.showLabelBackdrop) {
-                const labelPadding = toPadding(optsAtIndex.backdropPadding);
-                const height = labelSizes.heights[i];
-                const width = labelSizes.widths[i];
-                let top = textOffset - labelPadding.top;
-                let left = 0 - labelPadding.left;
-                switch(textBaseline){
-                    case 'middle':
-                        top -= height / 2;
-                        break;
-                    case 'bottom':
-                        top -= height;
-                        break;
-                }
-                switch(tickTextAlign){
-                    case 'center':
-                        left -= width / 2;
-                        break;
-                    case 'right':
-                        left -= width;
-                        break;
-                }
-                backdrop = {
-                    left,
-                    top,
-                    width: width + labelPadding.width,
-                    height: height + labelPadding.height,
-                    color: optsAtIndex.backdropColor
-                };
-            }
-            items.push({
-                label,
-                font,
-                textOffset,
-                options: {
-                    rotation,
-                    color,
-                    strokeColor,
-                    strokeWidth,
-                    textAlign: tickTextAlign,
-                    textBaseline,
-                    translation: [
-                        x,
-                        y
-                    ],
-                    backdrop
-                }
-            });
-        }
-        return items;
-    }
-    _getXAxisLabelAlignment() {
-        const { position, ticks } = this.options;
-        const rotation = -toRadians(this.labelRotation);
-        if (rotation) {
-            return position === 'top' ? 'left' : 'right';
-        }
-        let align = 'center';
-        if (ticks.align === 'start') {
-            align = 'left';
-        } else if (ticks.align === 'end') {
-            align = 'right';
-        } else if (ticks.align === 'inner') {
-            align = 'inner';
-        }
-        return align;
-    }
-    _getYAxisLabelAlignment(tl) {
-        const { position, ticks: { crossAlign, mirror, padding } } = this.options;
-        const labelSizes = this._getLabelSizes();
-        const tickAndPadding = tl + padding;
-        const widest = labelSizes.widest.width;
-        let textAlign;
-        let x;
-        if (position === 'left') {
-            if (mirror) {
-                x = this.right + padding;
-                if (crossAlign === 'near') {
-                    textAlign = 'left';
-                } else if (crossAlign === 'center') {
-                    textAlign = 'center';
-                    x += widest / 2;
-                } else {
-                    textAlign = 'right';
-                    x += widest;
-                }
-            } else {
-                x = this.right - tickAndPadding;
-                if (crossAlign === 'near') {
-                    textAlign = 'right';
-                } else if (crossAlign === 'center') {
-                    textAlign = 'center';
-                    x -= widest / 2;
-                } else {
-                    textAlign = 'left';
-                    x = this.left;
-                }
-            }
-        } else if (position === 'right') {
-            if (mirror) {
-                x = this.left + padding;
-                if (crossAlign === 'near') {
-                    textAlign = 'right';
-                } else if (crossAlign === 'center') {
-                    textAlign = 'center';
-                    x -= widest / 2;
-                } else {
-                    textAlign = 'left';
-                    x -= widest;
-                }
-            } else {
-                x = this.left + tickAndPadding;
-                if (crossAlign === 'near') {
-                    textAlign = 'left';
-                } else if (crossAlign === 'center') {
-                    textAlign = 'center';
-                    x += widest / 2;
-                } else {
-                    textAlign = 'right';
-                    x = this.right;
-                }
-            }
-        } else {
-            textAlign = 'right';
-        }
-        return {
-            textAlign,
-            x
-        };
-    }
- _computeLabelArea() {
-        if (this.options.ticks.mirror) {
-            return;
-        }
-        const chart = this.chart;
-        const position = this.options.position;
-        if (position === 'left' || position === 'right') {
-            return {
-                top: 0,
-                left: this.left,
-                bottom: chart.height,
-                right: this.right
-            };
-        }
-        if (position === 'top' || position === 'bottom') {
-            return {
-                top: this.top,
-                left: 0,
-                bottom: this.bottom,
-                right: chart.width
-            };
-        }
-    }
- drawBackground() {
-        const { ctx, options: { backgroundColor }, left, top, width, height } = this;
-        if (backgroundColor) {
-            ctx.save();
-            ctx.fillStyle = backgroundColor;
-            ctx.fillRect(left, top, width, height);
-            ctx.restore();
-        }
-    }
-    getLineWidthForValue(value) {
-        const grid = this.options.grid;
-        if (!this._isVisible() || !grid.display) {
-            return 0;
-        }
-        const ticks = this.ticks;
-        const index = ticks.findIndex((t)=>t.value === value);
-        if (index >= 0) {
-            const opts = grid.setContext(this.getContext(index));
-            return opts.lineWidth;
-        }
-        return 0;
-    }
- drawGrid(chartArea) {
-        const grid = this.options.grid;
-        const ctx = this.ctx;
-        const items = this._gridLineItems || (this._gridLineItems = this._computeGridLineItems(chartArea));
-        let i, ilen;
-        const drawLine = (p1, p2, style)=>{
-            if (!style.width || !style.color) {
-                return;
-            }
-            ctx.save();
-            ctx.lineWidth = style.width;
-            ctx.strokeStyle = style.color;
-            ctx.setLineDash(style.borderDash || []);
-            ctx.lineDashOffset = style.borderDashOffset;
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
-            ctx.restore();
-        };
-        if (grid.display) {
-            for(i = 0, ilen = items.length; i < ilen; ++i){
-                const item = items[i];
-                if (grid.drawOnChartArea) {
-                    drawLine({
-                        x: item.x1,
-                        y: item.y1
-                    }, {
-                        x: item.x2,
-                        y: item.y2
-                    }, item);
-                }
-                if (grid.drawTicks) {
-                    drawLine({
-                        x: item.tx1,
-                        y: item.ty1
-                    }, {
-                        x: item.tx2,
-                        y: item.ty2
-                    }, {
-                        color: item.tickColor,
-                        width: item.tickWidth,
-                        borderDash: item.tickBorderDash,
-                        borderDashOffset: item.tickBorderDashOffset
-                    });
-                }
-            }
-        }
-    }
- drawBorder() {
-        const { chart, ctx, options: { border, grid } } = this;
-        const borderOpts = border.setContext(this.getContext());
-        const axisWidth = border.display ? borderOpts.width : 0;
-        if (!axisWidth) {
-            return;
-        }
-        const lastLineWidth = grid.setContext(this.getContext(0)).lineWidth;
-        const borderValue = this._borderValue;
-        let x1, x2, y1, y2;
-        if (this.isHorizontal()) {
-            x1 = _alignPixel(chart, this.left, axisWidth) - axisWidth / 2;
-            x2 = _alignPixel(chart, this.right, lastLineWidth) + lastLineWidth / 2;
-            y1 = y2 = borderValue;
-        } else {
-            y1 = _alignPixel(chart, this.top, axisWidth) - axisWidth / 2;
-            y2 = _alignPixel(chart, this.bottom, lastLineWidth) + lastLineWidth / 2;
-            x1 = x2 = borderValue;
-        }
-        ctx.save();
-        ctx.lineWidth = borderOpts.width;
-        ctx.strokeStyle = borderOpts.color;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        ctx.restore();
-    }
- drawLabels(chartArea) {
-        const optionTicks = this.options.ticks;
-        if (!optionTicks.display) {
-            return;
-        }
-        const ctx = this.ctx;
-        const area = this._computeLabelArea();
-        if (area) {
-            clipArea(ctx, area);
-        }
-        const items = this.getLabelItems(chartArea);
-        for (const item of items){
-            const renderTextOptions = item.options;
-            const tickFont = item.font;
-            const label = item.label;
-            const y = item.textOffset;
-            renderText(ctx, label, 0, y, tickFont, renderTextOptions);
-        }
-        if (area) {
-            unclipArea(ctx);
-        }
-    }
- drawTitle() {
-        const { ctx, options: { position, title } } = this;
-        if (!title.display) {
-            return;
-        }
-        const font = toFont(title.font);
-        const padding = toPadding(title.padding);
-        const align = title.align;
-        let offset = font.lineHeight / 2;
-        if (position === 'bottom' || position === 'center' || isObject(position)) {
-            offset += padding.bottom;
-            if (isArray(title.text)) {
-                offset += font.lineHeight * (title.text.length - 1);
-            }
-        } else {
-            offset += padding.top;
-        }
-        const { titleX, titleY, maxWidth, rotation } = titleArgs(this, offset, position, align);
-        renderText(ctx, title.text, 0, 0, font, {
-            color: title.color,
-            maxWidth,
-            rotation,
-            textAlign: titleAlign(align, rotation),
-            textBaseline: 'middle',
-            translation: [
-                titleX,
-                titleY
-            ],
-            strokeColor: title.strokeColor,
-            strokeWidth: title.strokeWidth
-        });
-    }
-    draw(chartArea) {
-        if (!this._isVisible()) {
-            return;
-        }
-        this.drawBackground();
-        this.drawGrid(chartArea);
-        this.drawBorder();
-        this.drawTitle();
-        this.drawLabels(chartArea);
-    }
- _layers() {
-        const opts = this.options;
-        const tz = opts.ticks && opts.ticks.z || 0;
-        const gz = valueOrDefault(opts.grid && opts.grid.z, -1);
-        const bz = valueOrDefault(opts.border && opts.border.z, 0);
-        if (!this._isVisible() || this.draw !== Scale.prototype.draw) {
-            return [
-                {
-                    z: tz,
-                    draw: (chartArea)=>{
-                        this.draw(chartArea);
-                    }
-                }
-            ];
-        }
-        return [
-            {
-                z: gz,
-                draw: (chartArea)=>{
-                    this.drawBackground();
-                    this.drawGrid(chartArea);
-                    this.drawTitle();
-                }
-            },
-            {
-                z: bz,
-                draw: ()=>{
-                    this.drawBorder();
-                }
-            },
-            {
-                z: tz,
-                draw: (chartArea)=>{
-                    this.drawLabels(chartArea);
-                }
-            }
-        ];
-    }
- getMatchingVisibleMetas(type) {
-        const metas = this.chart.getSortedVisibleDatasetMetas();
-        const axisID = this.axis + 'AxisID';
-        const result = [];
-        let i, ilen;
-        for(i = 0, ilen = metas.length; i < ilen; ++i){
-            const meta = metas[i];
-            if (meta[axisID] === this.id && (!type || meta.type === type)) {
-                result.push(meta);
-            }
-        }
-        return result;
-    }
- _resolveTickFontOptions(index) {
-        const opts = this.options.ticks.setContext(this.getContext(index));
-        return toFont(opts.font);
-    }
- _maxDigits() {
-        const fontSize = this._resolveTickFontOptions(0).lineHeight;
-        return (this.isHorizontal() ? this.width : this.height) / fontSize;
-    }
 }
 
 class TypedRegistry {
@@ -5767,7 +5912,9 @@ class Config {
             keys.forEach((key)=>addIfFound(scopes, defaults, key));
             keys.forEach((key)=>addIfFound(scopes, descriptors, key));
         });
-        const array = Array.from(scopes);
+        const array = [
+            ...scopes
+        ];
         if (array.length === 0) {
             array.push(Object.create(null));
         }
@@ -5847,7 +5994,7 @@ function needContext(proxy, names) {
     return false;
 }
 
-var version = "4.6.4";
+var version = "4.6.5";
 
 const KNOWN_POSITIONS = [
     'top',
@@ -5895,18 +6042,42 @@ const getChart = (key)=>{
     const canvas = getCanvas(key);
     return Object.values(instances).filter((c)=>c.canvas === canvas).pop();
 };
-function moveNumericKeys(obj, start, move) {
-    const keys = Object.keys(obj);
-    for (const key of keys){
-        const intKey = +key;
-        if (intKey >= start) {
-            const value = obj[key];
-            delete obj[key];
-            if (move > 0 || intKey > start) {
-                obj[intKey + move] = value;
-            }
+ function getActiveMeta(chart, { datasetIndex, index, element }) {
+    const metasets = chart._metasets;
+    const meta = metasets[datasetIndex];
+    if (meta && meta.data[index] === element) {
+        return meta;
+    }
+    return metasets.find((m)=>m && m.data.includes(element)) || meta;
+}
+ function deactivateMoved(chart, active, lastActive) {
+    const elements = new Set(active.map(({ element })=>element));
+    for (const item of lastActive){
+        const { datasetIndex, element } = item;
+        if (!element || !element.active || elements.has(element)) {
+            continue;
+        }
+        const meta = getActiveMeta(chart, item);
+        const index = meta ? meta.data.indexOf(element) : -1;
+        if (index === -1) {
+            element.active = false;
+        } else {
+            meta.controller.removeHoverStyle(element, datasetIndex, index);
         }
     }
+}
+ function moveNumericKeys(obj, start, move) {
+    const moved = {};
+    for (const key of Object.keys(obj)){
+        const intKey = +key;
+        if (intKey >= start) {
+            if (move > 0 || intKey >= start - move) {
+                moved[intKey + move] = obj[key];
+            }
+            delete obj[key];
+        }
+    }
+    Object.assign(obj, moved);
 }
  function determineLastEvent(e, lastEvent, inChartArea, isClick) {
     if (!inChartArea || e.type === 'mouseout') {
@@ -5916,6 +6087,24 @@ function moveNumericKeys(obj, start, move) {
         return lastEvent;
     }
     return e;
+}
+function getUnsharedItems(items, other) {
+    if (items.length <= 1 || other.length <= 1) {
+        return items.filter((x)=>!other.some((y)=>x.datasetIndex === y.datasetIndex && x.index === y.index));
+    }
+    const byDataset = new Map();
+    for (const { datasetIndex, index } of other){
+        let indices = byDataset.get(datasetIndex);
+        if (!indices) {
+            indices = new Set();
+            byDataset.set(datasetIndex, indices);
+        }
+        indices.add(index);
+    }
+    return items.filter(({ datasetIndex, index })=>{
+        const indices = byDataset.get(datasetIndex);
+        return !indices || !indices.has(index);
+    });
 }
 class Chart {
     static defaults = defaults;
@@ -5981,8 +6170,7 @@ class Chart {
             return;
         }
         instances[this.id] = this;
-        animator.listen(this, 'complete', onAnimationsComplete);
-        animator.listen(this, 'progress', onAnimationProgress);
+        this._listenAnimations();
         this._initialize();
         if (this.attached) {
             this.update();
@@ -6047,7 +6235,8 @@ class Chart {
         const canvas = this.canvas;
         const aspectRatio = options.maintainAspectRatio && this.aspectRatio;
         const newSize = this.platform.getMaximumSize(canvas, width, height, aspectRatio);
-        const newRatio = options.devicePixelRatio || this.platform.getDevicePixelRatio();
+        const { devicePixelRatio } = options.setContext(this.getContext());
+        const newRatio = devicePixelRatio || this.platform.getDevicePixelRatio();
         const mode = this.width ? 'resize' : 'attach';
         this.width = newSize.width;
         this.height = newSize.height;
@@ -6196,7 +6385,10 @@ class Chart {
     }
  _resetElements() {
         each(this.data.datasets, (dataset, datasetIndex)=>{
-            this.getDatasetMeta(datasetIndex).controller.reset();
+            const { controller } = this.getDatasetMeta(datasetIndex);
+            if (controller) {
+                controller.reset();
+            }
         }, this);
     }
  reset() {
@@ -6230,9 +6422,13 @@ class Chart {
         minPadding = this._minPadding = options.layout.autoPadding ? minPadding : 0;
         this._updateLayout(minPadding);
         if (!animsDisabled) {
-            each(newControllers, (controller)=>{
-                controller.reset();
-            });
+            if (mode === 'attach') {
+                this._resetElements();
+            } else {
+                each(newControllers, (controller)=>{
+                    controller.reset();
+                });
+            }
         }
         this._deactivateHidden();
         this._updateDatasets(mode);
@@ -6259,8 +6455,11 @@ class Chart {
             }
             if (item.datasetIndex !== datasetIndex) {
                 datasetIndex = item.datasetIndex;
-                dropped.add(datasetIndex);
-                controller = this.data.datasets[datasetIndex] && this.getDatasetMeta(datasetIndex).controller;
+                const meta = getActiveMeta(this, item);
+                controller = meta && meta.controller;
+                if (meta) {
+                    dropped.add(meta.index);
+                }
             }
             if (controller) {
                 controller._clearHoverStyle(item.element, item.index);
@@ -6313,6 +6512,10 @@ class Chart {
     }
  _updateHiddenIndices() {
         const { _hiddenIndices } = this;
+        if (this._dataChanges.length && !Object.keys(_hiddenIndices).length) {
+            this._dataChanges = [];
+            return;
+        }
         const changes = this._getUniformDataChanges() || [];
         for (const { method, start, count } of changes){
             const move = method === '_removeElements' ? -count : count;
@@ -6333,7 +6536,9 @@ class Chart {
                 return;
             }
         }
-        return Array.from(changeSet).map((c)=>c.split(',')).map((a)=>({
+        return [
+            ...changeSet
+        ].map((c)=>c.split(',')).map((a)=>({
                 method: a[1],
                 start: +a[2],
                 count: +a[3]
@@ -6556,6 +6761,12 @@ class Chart {
  _updateVisibility(datasetIndex, dataIndex, visible) {
         const mode = visible ? 'show' : 'hide';
         const meta = this.getDatasetMeta(datasetIndex);
+        if (!meta.controller) {
+            if (!defined(dataIndex)) {
+                this.setDatasetVisibility(datasetIndex, visible);
+            }
+            return;
+        }
         const anims = meta.controller._resolveAnimations(undefined, mode);
         if (defined(dataIndex)) {
             meta.data[dataIndex].hidden = !visible;
@@ -6565,7 +6776,14 @@ class Chart {
             anims.update(meta, {
                 visible
             });
-            this.update((ctx)=>ctx.datasetIndex === datasetIndex ? mode : undefined);
+            this.update(({ datasetIndex: index })=>{
+                if (index === datasetIndex) {
+                    return mode;
+                }
+                const other = this.getDatasetMeta(index);
+                const animation = other.$animations && other.$animations.visible;
+                return !other.visible && animation && animation.active() ? 'hide' : undefined;
+            });
         }
     }
     hide(datasetIndex, dataIndex) {
@@ -6583,6 +6801,10 @@ class Chart {
             this._metasetByDataset.delete(meta._dataset);
         }
         delete this._metasets[datasetIndex];
+    }
+ _listenAnimations() {
+        animator.listen(this, 'complete', onAnimationsComplete);
+        animator.listen(this, 'progress', onAnimationProgress);
     }
     _stop() {
         let i, ilen;
@@ -6650,7 +6872,7 @@ class Chart {
             }
         };
         const listener = (width, height)=>{
-            if (this.canvas) {
+            if (this.canvas && this.attached) {
                 this.resize(width, height);
             }
         };
@@ -6667,6 +6889,7 @@ class Chart {
             _remove('resize', listener);
             this._stop();
             this._resize(0, 0);
+            this._listenAnimations();
             _add('attach', attached);
         };
         if (platform.isAttached(this.canvas)) {
@@ -6687,18 +6910,17 @@ class Chart {
     }
     updateHoverStyle(items, mode, enabled) {
         const prefix = enabled ? 'set' : 'remove';
-        let meta, item, i, ilen;
-        if (mode === 'dataset') {
-            meta = this.getDatasetMeta(items[0].datasetIndex);
-            meta.controller['_' + prefix + 'DatasetHoverStyle']();
-        }
-        for(i = 0, ilen = items.length; i < ilen; ++i){
-            item = items[i];
-            const controller = item && this.getDatasetMeta(item.datasetIndex).controller;
-            if (controller) {
-                controller[prefix + 'HoverStyle'](item.element, item.datasetIndex, item.index);
+        items.forEach((item, i)=>{
+            const meta = item && getActiveMeta(this, item);
+            const controller = meta && meta.controller;
+            if (!controller) {
+                return;
             }
-        }
+            if (mode === 'dataset' && i === 0) {
+                controller['_' + prefix + 'DatasetHoverStyle']();
+            }
+            controller[prefix + 'HoverStyle'](item.element, item.datasetIndex, item.index);
+        });
     }
  getActiveElements() {
         return this._active || [];
@@ -6732,11 +6954,13 @@ class Chart {
     }
  _updateHoverStyles(active, lastActive, replay) {
         const hoverOptions = this.options.hover;
-        const diff = (a, b)=>a.filter((x)=>!b.some((y)=>x.datasetIndex === y.datasetIndex && x.index === y.index));
-        const deactivated = diff(lastActive, active);
-        const activated = replay ? active : diff(active, lastActive);
+        const deactivated = getUnsharedItems(lastActive, active);
+        const activated = replay ? active : getUnsharedItems(active, lastActive);
         if (deactivated.length) {
             this.updateHoverStyle(deactivated, hoverOptions.mode, false);
+        }
+        if (replay && lastActive.length) {
+            deactivateMoved(this, active, lastActive);
         }
         if (activated.length && hoverOptions.mode) {
             this.updateHoverStyle(activated, hoverOptions.mode, true);
@@ -7058,6 +7282,16 @@ function drawBorder(ctx, element, offset, spacing, circular) {
         ctx.stroke();
     }
 }
+ function getArcOffset(startAngle, endAngle, circumference, options) {
+    const offset = (options.offset || 0) / 4;
+    const halfAngle = (startAngle + endAngle) / 2;
+    const fix = 1 - Math.sin(Math.min(PI, circumference || 0));
+    return {
+        x: Math.cos(halfAngle) * offset,
+        y: Math.sin(halfAngle) * offset,
+        radius: offset * fix
+    };
+}
 class ArcElement extends Element {
     static id = 'arc';
     static defaults = {
@@ -7125,7 +7359,20 @@ class ArcElement extends Element {
         const _circumference = valueOrDefault(circumference, endAngle - startAngle);
         const nonZeroBetween = _angleBetween(angle, startAngle, endAngle) && startAngle !== endAngle;
         const betweenAngles = _circumference >= TAU || nonZeroBetween;
-        const withinRadius = _isBetween(distance, innerRadius + rAdjust, outerRadius + rAdjust);
+        let outerOffset = 0;
+        if (this.options.offset) {
+            const offset = getArcOffset(startAngle, endAngle, circumference, this.options);
+            const offsetCenter = {
+                x: point.x + offset.x,
+                y: point.y + offset.y
+            };
+            const offsetDistance = distanceBetweenPoints(offsetCenter, {
+                x: chartX,
+                y: chartY
+            });
+            outerOffset = Math.max(0, offset.radius + distance - offsetDistance);
+        }
+        const withinRadius = _isBetween(distance, innerRadius + rAdjust, outerRadius + rAdjust + outerOffset);
         return betweenAngles && withinRadius;
     }
     getCenterPoint(useFinalPosition) {
@@ -7150,7 +7397,6 @@ class ArcElement extends Element {
     }
     draw(ctx) {
         const { options, circumference } = this;
-        const offset = (options.offset || 0) / 4;
         const spacing = (options.spacing || 0) / 2;
         const circular = options.circular;
         this.pixelMargin = options.borderAlign === 'inner' ? 0.33 : 0;
@@ -7159,10 +7405,8 @@ class ArcElement extends Element {
             return;
         }
         ctx.save();
-        const halfAngle = (this.startAngle + this.endAngle) / 2;
-        ctx.translate(Math.cos(halfAngle) * offset, Math.sin(halfAngle) * offset);
-        const fix = 1 - Math.sin(Math.min(PI, circumference || 0));
-        const radiusOffset = offset * fix;
+        const { x, y, radius: radiusOffset } = getArcOffset(this.startAngle, this.endAngle, circumference, options);
+        ctx.translate(x, y);
         ctx.fillStyle = options.backgroundColor;
         ctx.strokeStyle = options.borderColor;
         drawArc(ctx, this, radiusOffset, spacing, circular);
@@ -7768,12 +8012,15 @@ function colorizeDefaultDataset(dataset, i) {
     dataset.backgroundColor = getBackgroundColor(i);
     return ++i;
 }
+function getArcColors({ data }, getColor) {
+    return Array.prototype.map.call(isObject(data) ? Object.values(data) : data, getColor);
+}
 function colorizeDoughnutDataset(dataset, i) {
-    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBorderColor(i++));
+    dataset.backgroundColor = getArcColors(dataset, ()=>getBorderColor(i++));
     return i;
 }
 function colorizePolarAreaDataset(dataset, i) {
-    dataset.backgroundColor = Array.prototype.map.call(dataset.data, ()=>getBackgroundColor(i++));
+    dataset.backgroundColor = getArcColors(dataset, ()=>getBackgroundColor(i++));
     return i;
 }
 function getColorizer(chart) {
@@ -7792,7 +8039,7 @@ function getColorizer(chart) {
 function containsColorsDefinitions(descriptors) {
     let k;
     for(k in descriptors){
-        if (descriptors[k].borderColor || descriptors[k].backgroundColor) {
+        if (containsColorsDefinition(descriptors[k])) {
             return true;
         }
     }
@@ -7856,11 +8103,15 @@ function containsUserDefaultsColors(chart) {
             }
             checked.add(`${type}-${element.id}`);
             const elementKey = `elements.${element.id}`;
+            const optionPaths = [
+                `datasets.${type}`,
+                `datasets.${type}.${elementKey}`
+            ];
             const [keys] = chart.config.datasetElementScopeKeys(type, element.id);
             const datasetColors = getSetColors(`datasets.${type}`, defaults.datasets[type]);
             const elementColors = getSetColors(elementKey, defaults.elements[element.id]);
             const elementNames = names.filter((name)=>elementColors[name] !== defaults[name]);
-            return containsUserColors(datasetColors, controllerClass, 'defaults', '', names) || containsUserColors(defaults.datasets[type], controllerClass, 'defaults', elementKey, names) || keys.some((path)=>containsUserColors(overrides[chartType], chartController, 'overrides', path, names)) || containsUserColors(elementColors, element, 'defaults', '', elementNames);
+            return optionPaths.some((path)=>names.some((name)=>resolveObjectKey(chart.config.options, `${path}.${name}`))) || containsUserColors(datasetColors, controllerClass, 'defaults', '', names) || containsUserColors(defaults.datasets[type], controllerClass, 'defaults', elementKey, names) || keys.some((path)=>containsUserColors(overrides[chartType], chartController, 'overrides', path, names)) || containsUserColors(elementColors, element, 'defaults', '', elementNames);
         });
     });
 }
@@ -7896,38 +8147,104 @@ function lttbDecimation(data, start, count, availableWidth, options) {
     let avgRangeStart = bucketStart(1);
     let sampledIndex = 0;
     const endIndex = start + count - 1;
+    const maxGap = 2 * Math.abs(data[endIndex].x - data[start].x) / samples;
+    let lastIndex = start;
+    const isLostGap = (index, bucket)=>lastIndex < index - 1 && lastIndex >= bucketStart(bucket - 1) && isNumberFinite(data[lastIndex].y) && Math.abs(data[index].x - data[lastIndex].x) > maxGap;
+    const addGap = (gap, isGapBeforeLast, nextY)=>{
+        const before = decimated[sampledIndex - 3];
+        const previous = decimated[sampledIndex - 2];
+        const last = decimated[sampledIndex - 1];
+        const keepsLast = before && isNumberFinite(before.y) && isNumberFinite(previous.y) && isNumberFinite(last.y) && Math.min(Math.abs(last.y - before.y), Math.abs(last.y - nextY)) > Math.max(Math.abs(previous.y - before.y), Math.abs(previous.y - nextY));
+        if (!keepsLast) {
+            decimated[sampledIndex - 1] = gap;
+        } else if (isGapBeforeLast) {
+            decimated[sampledIndex - 2] = gap;
+        } else {
+            decimated[sampledIndex - 2] = last;
+            decimated[sampledIndex - 1] = gap;
+        }
+    };
     let a = start;
-    let i, maxAreaPoint, maxArea, area, nextA;
+    let maxAreaPoint, maxArea, area, nextA;
     decimated[sampledIndex++] = data[a];
-    for(i = 0; i < samples - 2; i++){
+    for(let i = 0; i < samples - 2; i++){
         let avgX = 0;
         let avgY = 0;
+        let avgCount = 0;
         let j;
         const avgRangeEnd = Math.min(bucketStart(i + 2), endIndex + 1);
-        const avgRangeLength = avgRangeEnd - avgRangeStart;
         for(j = avgRangeStart; j < avgRangeEnd; j++){
-            avgX += data[j].x;
-            avgY += data[j].y;
+            const { x, y } = data[j];
+            if (isNumberFinite(y)) {
+                avgX += x;
+                avgY += y;
+                avgCount++;
+            }
         }
-        avgX /= avgRangeLength;
-        avgY /= avgRangeLength;
+        if (avgCount > 0) {
+            avgX /= avgCount;
+            avgY /= avgCount;
+        }
         const { x: pointAx, y: pointAy } = data[a];
+        const hasPointA = isNumberFinite(pointAy);
         maxArea = area = -1;
+        maxAreaPoint = data[rangeOffs];
+        nextA = a;
+        let gapIndex = -1;
         for(j = rangeOffs; j < avgRangeStart; j++){
-            area = 0.5 * Math.abs((pointAx - avgX) * (data[j].y - pointAy) - (pointAx - data[j].x) * (avgY - pointAy));
+            const { x, y } = data[j];
+            if (!isNumberFinite(y)) {
+                continue;
+            }
+            if (isLostGap(j, i)) {
+                gapIndex = j - 1;
+            }
+            lastIndex = j;
+            if (hasPointA && avgCount > 0) {
+                area = 0.5 * Math.abs((pointAx - avgX) * (y - pointAy) - (pointAx - x) * (avgY - pointAy));
+            } else {
+                area = Math.abs(y - (hasPointA ? pointAy : avgY));
+            }
             if (area > maxArea) {
                 maxArea = area;
                 maxAreaPoint = data[j];
                 nextA = j;
             }
         }
+        if (i === samples - 3 && isNumberFinite(data[endIndex].y) && isLostGap(endIndex, i + 1)) {
+            gapIndex = endIndex - 1;
+        }
         decimated[sampledIndex++] = maxAreaPoint;
+        if (gapIndex >= 0) {
+            addGap(data[gapIndex], gapIndex < Math.max(nextA, rangeOffs), avgCount > 0 ? avgY : undefined);
+        }
         a = nextA;
         rangeOffs = avgRangeStart;
         avgRangeStart = avgRangeEnd;
     }
     decimated[sampledIndex++] = data[endIndex];
     return decimated;
+}
+ function addInterval(decimated, data, { startIndex, minIndex, maxIndex, lastIndex, avgX }) {
+    if (!isNullOrUndef(minIndex) && !isNullOrUndef(maxIndex)) {
+        const intermediateIndex1 = Math.min(minIndex, maxIndex);
+        const intermediateIndex2 = Math.max(minIndex, maxIndex);
+        if (intermediateIndex1 !== startIndex && intermediateIndex1 !== lastIndex) {
+            decimated.push({
+                ...data[intermediateIndex1],
+                x: avgX
+            });
+        }
+        if (intermediateIndex2 !== intermediateIndex1 && intermediateIndex2 !== startIndex && intermediateIndex2 !== lastIndex) {
+            decimated.push({
+                ...data[intermediateIndex2],
+                x: avgX
+            });
+        }
+    }
+    if (lastIndex !== startIndex) {
+        decimated.push(data[lastIndex]);
+    }
 }
 function minMaxDecimation(data, start, count, availableWidth) {
     let avgX = 0;
@@ -7944,42 +8261,48 @@ function minMaxDecimation(data, start, count, availableWidth) {
         y = point.y;
         const truncX = x | 0;
         if (truncX === prevX) {
-            if (y < minY) {
-                minY = y;
-                minIndex = i;
-            } else if (y > maxY) {
-                maxY = y;
-                maxIndex = i;
+            if (isNumberFinite(y)) {
+                if (isNullOrUndef(minIndex)) {
+                    minY = maxY = y;
+                    minIndex = maxIndex = i;
+                } else if (y < minY) {
+                    minY = y;
+                    minIndex = i;
+                } else if (y > maxY) {
+                    maxY = y;
+                    maxIndex = i;
+                }
             }
             avgX = (countX * avgX + point.x) / ++countX;
         } else {
-            const lastIndex = i - 1;
-            if (!isNullOrUndef(minIndex) && !isNullOrUndef(maxIndex)) {
-                const intermediateIndex1 = Math.min(minIndex, maxIndex);
-                const intermediateIndex2 = Math.max(minIndex, maxIndex);
-                if (intermediateIndex1 !== startIndex && intermediateIndex1 !== lastIndex) {
-                    decimated.push({
-                        ...data[intermediateIndex1],
-                        x: avgX
-                    });
-                }
-                if (intermediateIndex2 !== startIndex && intermediateIndex2 !== lastIndex) {
-                    decimated.push({
-                        ...data[intermediateIndex2],
-                        x: avgX
-                    });
-                }
-            }
-            if (i > 0 && lastIndex !== startIndex) {
-                decimated.push(data[lastIndex]);
+            if (i > 0) {
+                addInterval(decimated, data, {
+                    startIndex,
+                    minIndex,
+                    maxIndex,
+                    lastIndex: i - 1,
+                    avgX
+                });
             }
             decimated.push(point);
             prevX = truncX;
             countX = 0;
-            minY = maxY = y;
-            minIndex = maxIndex = startIndex = i;
+            startIndex = i;
+            if (isNumberFinite(y)) {
+                minY = maxY = y;
+                minIndex = maxIndex = i;
+            } else {
+                minY = maxY = minIndex = maxIndex = undefined;
+            }
         }
     }
+    addInterval(decimated, data, {
+        startIndex,
+        minIndex,
+        maxIndex,
+        lastIndex: endIndex,
+        avgX
+    });
     return decimated;
 }
 function cleanDecimatedDataset(dataset) {
@@ -8010,7 +8333,7 @@ function getStartAndCountOfVisiblePointsSimplified(meta, points) {
         start = _limitValue(_lookupByKey(points, iScale.axis, min).lo, 0, pointCount - 1);
     }
     if (maxDefined) {
-        count = _limitValue(_lookupByKey(points, iScale.axis, max).hi + 1, start, pointCount) - start;
+        count = _limitValue(_lookupByKey(points, iScale.axis, max, true).hi + 1, start, pointCount) - start;
     } else {
         count = pointCount - start;
     }
@@ -8032,16 +8355,13 @@ var plugin_decimation = {
         }
         const availableWidth = chart.width;
         chart.data.datasets.forEach((dataset, datasetIndex)=>{
-            const { _data, indexAxis } = dataset;
+            const { _data } = dataset;
             const meta = chart.getDatasetMeta(datasetIndex);
             const data = _data || dataset.data;
             if (!Object.isExtensible(dataset)) {
                 return;
             }
-            if (resolve([
-                indexAxis,
-                chart.options.indexAxis
-            ]) === 'y') {
+            if (meta.indexAxis !== 'x') {
                 return;
             }
             if (!meta.controller.supportsDecimation) {
@@ -8287,9 +8607,9 @@ function decodeTargetIndex(firstCh, index, target, count) {
 function _getTargetPixel(fill, scale) {
     let pixel = null;
     if (fill === 'start') {
-        pixel = scale.bottom;
+        pixel = scale.isHorizontal() ? scale.left : scale.bottom;
     } else if (fill === 'end') {
-        pixel = scale.top;
+        pixel = scale.isHorizontal() ? scale.right : scale.top;
     } else if (isObject(fill)) {
         pixel = scale.getPixelForValue(fill.value);
     } else if (scale.getBasePixel) {
@@ -8328,21 +8648,26 @@ function parseFillOption(line) {
 
 function _buildStackLine(source) {
     const { scale, index, line } = source;
+    const axis = source.axis === 'y' ? 'y' : 'x';
     const points = [];
     const segments = line.segments;
     const sourcePoints = line.points;
     const linesBelow = getLinesBelow(scale, index);
     const steppedLines = linesBelow.filter((below)=>below.options.stepped);
-    const aligned = steppedLines.length && steppedLines.every((below)=>below.points.length === sourcePoints.length && below.points.every((point, i)=>point.x === sourcePoints[i].x && !(below.options.spanGaps && point.skip)));
+    const aligned = steppedLines.length && steppedLines.every((below)=>below.points.length === sourcePoints.length && below.points.every((point, i)=>point[axis] === sourcePoints[i][axis] && !(below.options.spanGaps && point.skip)));
     const owners = aligned ? new Map() : null;
-    linesBelow.push(_createBoundaryLine({
+    const boundary = axis === 'y' ? {
+        x: scale.getPixelForDecimal(0),
+        y: null
+    } : {
         x: null,
         y: scale.bottom
-    }, line));
+    };
+    linesBelow.push(_createBoundaryLine(boundary, line));
     for(let i = 0; i < segments.length; i++){
         const segment = segments[i];
         for(let j = segment.start; j <= segment.end; j++){
-            addPointsBelow(points, sourcePoints[j], linesBelow, owners);
+            addPointsBelow(points, sourcePoints[j], linesBelow, owners, axis);
         }
     }
     return new LineElement({
@@ -8395,11 +8720,11 @@ function addSteps(points, owners) {
     }
     return below;
 }
- function addPointsBelow(points, sourcePoint, linesBelow, owners) {
+ function addPointsBelow(points, sourcePoint, linesBelow, owners, axis) {
     const postponed = [];
     for(let j = 0; j < linesBelow.length; j++){
         const line = linesBelow[j];
-        const { first, last, point } = findPoint(line, sourcePoint, 'x');
+        const { first, last, point } = findPoint(line, sourcePoint, axis);
         if (!point || first && last) {
             continue;
         }
@@ -8472,9 +8797,9 @@ class simpleArc {
 }
 
 function _getTarget(source) {
-    const { chart, fill, line } = source;
+    const { fill, line, target } = source;
     if (isNumberFinite(fill)) {
-        return getLineByIndex(chart, fill);
+        return target && target.visible ? target.line : null;
     }
     if (fill === 'stack') {
         return _buildStackLine(source);
@@ -8487,11 +8812,6 @@ function _getTarget(source) {
         return boundary;
     }
     return _createBoundaryLine(boundary, line);
-}
-function getLineByIndex(chart, index) {
-    const meta = chart.getDatasetMeta(index);
-    const visible = meta && chart.isDatasetVisible(index);
-    return visible ? meta.dataset : null;
 }
 function computeBoundary(source) {
     const scale = source.scale || {};
@@ -8535,12 +8855,11 @@ function computeCircularBoundary(source) {
 
 function _drawfill(ctx, source, area) {
     const target = _getTarget(source);
-    const { chart, index, line, scale, axis } = source;
+    const { chart, meta, line, scale, axis } = source;
     const lineOpts = line.options;
     const fillOption = lineOpts.fill;
     const color = lineOpts.backgroundColor;
     const { above = color, below = color } = fillOption || {};
-    const meta = chart.getDatasetMeta(index);
     const clip = getDatasetClipArea(chart, meta);
     if (target && line.points.length) {
         clipArea(ctx, clipToIndexBounds(area, meta.iScale));
@@ -8759,9 +9078,10 @@ var index = {
                 source = {
                     visible: chart.isDatasetVisible(i),
                     index: i,
+                    meta,
                     fill: _decodeFill(line, i, count),
                     chart,
-                    axis: meta.controller.options.indexAxis,
+                    axis: meta.indexAxis,
                     scale: meta.vScale,
                     line
                 };
@@ -8775,6 +9095,7 @@ var index = {
                 continue;
             }
             source.fill = _resolveTarget(sources, i, options.propagate);
+            source.target = isNumberFinite(source.fill) ? sources[source.fill] : null;
         }
     },
     beforeDraw (chart, _args, options) {
@@ -8845,7 +9166,7 @@ function getAlignedHitBox(x, textWidth, boxWidth, fontSize, textAlign, right) {
     }
     return item.textAlign || (item.textAlign = labelAlign);
 }
- function placeItem({ layout: { font, boxWidth, boxHeight, itemHeight, usePointStyle }, rtlHelper, rtl }, hitbox, textAlign, x, right) {
+ function placeItem({ layout: { font, boxWidth, boxHeight, itemHeight, usePointStyle }, rtlHelper, rtl }, hitbox, item, textAlign, x, right) {
     const halfFontSize = font.size / 2;
     const y = hitbox.top;
     const realX = rtlHelper.x(x);
@@ -8861,6 +9182,10 @@ function getAlignedHitBox(x, textWidth, boxWidth, fontSize, textAlign, right) {
     text.align = rtlHelper.textAlign(textAlign);
     text.x = rtlHelper.x(_textX(text.align, x + boxWidth + halfFontSize, right, rtl));
     text.y = y + itemHeight / 2;
+    if (itemHeight > font.size && item && isArray(item.text) && item.text.length > 1) {
+        const lineSpan = (item.text.length - 1) * font.lineHeight;
+        text.y = y + Math.max(halfFontSize, Math.min(itemHeight / 2, hitbox.height - lineSpan - halfFontSize));
+    }
 }
  function coverAlignedText({ layout: { font, boxWidth }, rtlHelper }, hitbox, textAlign, x, right) {
     const aligned = getAlignedHitBox(x, hitbox._text.width, boxWidth, font.size, textAlign, right);
@@ -9099,7 +9424,7 @@ class Legend extends Element {
                     left = _alignStartEnd(align, this.left + padding, this.right - this.lineWidths[row]);
                 }
                 hitbox.top += this.top + titleHeight + padding;
-                placeItem(placement, hitbox, applyItemTextAlign(legendItems[i], labelAlign), left, left + hitbox.width);
+                placeItem(placement, hitbox, legendItems[i], applyItemTextAlign(legendItems[i], labelAlign), left, left + hitbox.width);
                 hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(left), hitbox.width);
                 left += hitbox.width + padding;
             }
@@ -9116,7 +9441,7 @@ class Legend extends Element {
                 const x = hitbox.left + this.left + padding;
                 const right = this._columnRight(x, col);
                 const textAlign = applyItemTextAlign(legendItems[i], labelAlign);
-                placeItem(placement, hitbox, textAlign, x, right);
+                placeItem(placement, hitbox, legendItems[i], textAlign, x, right);
                 coverAlignedText(placement, hitbox, textAlign, x, right);
                 top += hitbox.height + padding;
             }
@@ -9236,7 +9561,9 @@ class Legend extends Element {
         ctx.strokeStyle = titleOpts.color;
         ctx.fillStyle = titleOpts.color;
         ctx.font = titleFont.string;
+        overrideTextDirection(ctx, opts.textDirection);
         renderText(ctx, titleOpts.text, x, y, titleFont);
+        restoreTextDirection(ctx);
     }
  _computeTitleHeight() {
         const titleOpts = this.options.title;
@@ -9269,7 +9596,7 @@ class Legend extends Element {
             for(i = 0; i < lh.length; ++i){
                 hitBox = lh[i];
                 if (_isBetween(x, hitBox.left, hitBox.left + hitBox.width) && _isBetween(y, hitBox.top, hitBox.top + hitBox.height)) {
-                    return this.legendItems[i];
+                    return this.legendItems[i] || null;
                 }
             }
         }
@@ -9719,7 +10046,7 @@ function pushOrConcat(base, toPush) {
         chart,
         label,
         parsed: controller.getParsed(index),
-        raw: chart.data.datasets[datasetIndex].data[index],
+        raw: getRaw(controller, index),
         formattedValue: value,
         dataset: controller.getDataset(),
         dataIndex: index,
@@ -9727,10 +10054,13 @@ function pushOrConcat(base, toPush) {
         element
     };
 }
+function getColorBoxSpace(options) {
+    return options.boxWidth + 2 + options.boxPadding;
+}
  function getTooltipSize(tooltip, options) {
     const ctx = tooltip.chart.ctx;
     const { body, footer, title } = tooltip;
-    const { boxWidth, boxHeight } = options;
+    const { boxHeight } = options;
     const bodyFont = toFont(options.bodyFont);
     const titleFont = toFont(options.titleFont);
     const footerFont = toFont(options.footerFont);
@@ -9761,7 +10091,7 @@ function pushOrConcat(base, toPush) {
     each(tooltip.title, maxLineWidth);
     ctx.font = bodyFont.string;
     each(tooltip.beforeBody.concat(tooltip.afterBody), maxLineWidth);
-    widthPadding = options.displayColors ? boxWidth + 2 + options.boxPadding : 0;
+    widthPadding = options.displayColors ? getColorBoxSpace(options) : 0;
     each(body, (bodyItem)=>{
         each(bodyItem.before, maxLineWidth);
         each(bodyItem.lines, maxLineWidth);
@@ -9864,7 +10194,7 @@ function alignY(size, yAlign, paddingAndSize) {
 }
 function getAlignedX(tooltip, align, options) {
     const padding = toPadding(options.padding);
-    return align === 'center' ? tooltip.x + tooltip.width / 2 : align === 'right' ? tooltip.x + tooltip.width - padding.right : tooltip.x + padding.left;
+    return align === 'center' ? tooltip.x + (tooltip.width + padding.left - padding.right) / 2 : align === 'right' ? tooltip.x + tooltip.width - padding.right : tooltip.x + padding.left;
 }
  function getBeforeAfterBodyLines(callback) {
     return pushOrConcat([], splitNewlines(callback));
@@ -10287,7 +10617,7 @@ class Tooltip extends Element {
     }
     drawBody(pt, ctx, options) {
         const { body } = this;
-        const { bodySpacing, bodyAlign, displayColors, boxHeight, boxWidth, boxPadding } = options;
+        const { bodySpacing, bodyAlign, displayColors, boxHeight } = options;
         const bodyFont = toFont(options.bodyFont);
         let bodyLineHeight = bodyFont.lineHeight;
         let xLinePadding = 0;
@@ -10304,7 +10634,10 @@ class Tooltip extends Element {
         pt.x = getAlignedX(this, bodyAlignForCalculation, options);
         ctx.fillStyle = options.bodyColor;
         each(this.beforeBody, fillLineOfText);
-        xLinePadding = displayColors && bodyAlignForCalculation !== 'right' ? bodyAlign === 'center' ? boxWidth / 2 + boxPadding : boxWidth + 2 + boxPadding : 0;
+        if (displayColors && bodyAlignForCalculation !== 'right') {
+            const space = getColorBoxSpace(options);
+            xLinePadding = bodyAlign === 'center' ? space / 2 : space;
+        }
         for(i = 0, ilen = body.length; i < ilen; ++i){
             bodyItem = body[i];
             textColor = this.labelTextColors[i];
@@ -10510,7 +10843,7 @@ class Tooltip extends Element {
         if (!inChartArea) {
             return this._activeSetByCode ? this.chart._filterActive(lastActive) : [];
         }
-        const active = this.chart.getElementsAtEventForMode(e, options.mode, options, replay);
+        const active = this.chart._filterActive(this.chart.getElementsAtEventForMode(e, options.mode, options, replay));
         if (options.reverse) {
             active.reverse();
         }
@@ -10679,6 +11012,43 @@ function findLabel(labels, raw, fromEnd) {
     }
     return i;
 }
+const SCANS_BEFORE_INDEX = 16;
+ class LabelIndex {
+    constructor(){
+        this._scans = 0;
+        this._labels = undefined;
+    }
+    _reset(labels) {
+        this._labels = labels;
+        this._size = 0;
+        this._first = new Map();
+        this._last = new Map();
+    }
+ prepare(labels, raw) {
+        if (Number.isNaN(raw) || isArray(raw) || this._scans++ < SCANS_BEFORE_INDEX) {
+            return false;
+        }
+        if (labels !== this._labels || labels.length < this._size || this._isStale(raw)) {
+            this._reset(labels);
+        }
+        for(let i = this._size; i < labels.length; i++){
+            (this._first.has(labels[i]) ? this._last : this._first).set(labels[i], i);
+        }
+        this._size = labels.length;
+        return true;
+    }
+    _isStale(raw) {
+        const first = this.first(raw);
+        return first !== -1 && (this._labels[first] !== raw || this._labels[this.last(raw)] !== raw);
+    }
+    first(raw) {
+        return valueOrDefault(this._first.get(raw), -1);
+    }
+    last(raw) {
+        return valueOrDefault(this._last.get(raw), this.first(raw));
+    }
+}
+const labelIndexes = new WeakMap();
 const addIfLabel = (labels, raw, index)=>{
     if (typeof raw === 'string' || isArray(raw)) {
         index = labels.push(raw) - 1;
@@ -10687,12 +11057,13 @@ const addIfLabel = (labels, raw, index)=>{
     }
     return index;
 };
-function findOrAddLabel(labels, raw, index) {
-    const first = findLabel(labels, raw);
+function findOrAddLabel(labels, raw, index, labelIndex) {
+    const indexed = labelIndex && labelIndex.prepare(labels, raw);
+    const first = indexed ? labelIndex.first(raw) : findLabel(labels, raw);
     if (first === -1) {
         return addIfLabel(labels, raw, index);
     }
-    const last = findLabel(labels, raw, true);
+    const last = indexed ? labelIndex.last(raw) : findLabel(labels, raw, true);
     return first !== last ? index : first;
 }
 const validIndex = (index, max)=>index === null ? null : _limitValue(Math.round(index), 0, max);
@@ -10715,17 +11086,20 @@ class CategoryScale extends Scale {
          this._startValue = undefined;
         this._valueRange = 0;
          this._labels = undefined;
+         this._ticksAreSlots = true;
     }
     init(scaleOptions) {
         this._labels = undefined;
         super.init(scaleOptions);
         this._labels = undefined;
+        labelIndexes.set(this, new LabelIndex());
     }
     getLabels() {
         return this._labels || (this._labels = super.getLabels().slice());
     }
     beforeLayout() {
         super.beforeLayout();
+        labelIndexes.delete(this);
         const options = this.options;
         this._userMin = this.parse(options.min);
         this._userMax = this.parse(options.max);
@@ -10737,7 +11111,7 @@ class CategoryScale extends Scale {
             return null;
         }
         const labels = this.getLabels();
-        index = isFinite(index) && sameLabel(labels[index], raw) ? index : findOrAddLabel(labels, raw, valueOrDefault(index, raw));
+        index = isFinite(index) && sameLabel(labels[index], raw) ? index : findOrAddLabel(labels, raw, valueOrDefault(index, raw), labels === this._labels && labelIndexes.get(this));
         return validIndex(index, labels.length - 1);
     }
     determineDataLimits() {
@@ -11029,6 +11403,9 @@ class LinearScaleBase extends Scale {
         const ticks = generateTicks$1(numericGeneratorOptions, dataRange);
         if (opts.bounds === 'ticks') {
             _setMinAndMaxByKey(ticks, this, 'value');
+        } else if (opts.bounds === 'data' && opts.grace) {
+            this.min = Math.min(this.min, dataRange.min);
+            this.max = Math.max(this.max, dataRange.max);
         }
         if (opts.reverse) {
             ticks.reverse();
@@ -11172,7 +11549,6 @@ class LogarithmicScale extends Scale {
             index
         ]);
         if (value === 0) {
-            this._zero = true;
             return undefined;
         }
         return isNumberFinite(value) && value > 0 ? value : null;
@@ -11181,10 +11557,8 @@ class LogarithmicScale extends Scale {
         const { min, max } = this.getMinMax(true);
         this.min = isNumberFinite(min) ? Math.max(0, min) : null;
         this.max = isNumberFinite(max) ? Math.max(0, max) : null;
-        if (this.options.beginAtZero) {
-            this._zero = true;
-        }
-        if (this._zero && this.min !== this._suggestedMin && !isNumberFinite(this._userMin)) {
+        const hasZero = !isNumberFinite(this._userMin) && (this.options.beginAtZero || this._userMin === undefined || this._suggestedMin === undefined || this.getMatchingVisibleMetas().some(({ controller })=>controller._hasParsedZero(this)));
+        if (hasZero && this.min !== this._suggestedMin) {
             this.min = min === changeExponent(this.min, 0) ? changeExponent(this.min, -1) : changeExponent(this.min, 0);
         }
         this.handleTickRangeOptions();
@@ -11219,9 +11593,14 @@ class LogarithmicScale extends Scale {
             min: this._userMin,
             max: this._userMax
         };
-        const ticks = generateTicks(generationOptions, this);
+        let ticks = generateTicks(generationOptions, this);
         if (opts.bounds === 'ticks') {
             _setMinAndMaxByKey(ticks, this, 'value');
+        }
+        if (opts.bounds === 'data') {
+            const min = this.min * (1 - 1e-12);
+            const max = this.max * (1 + 1e-12);
+            ticks = ticks.filter((tick)=>tick.value >= min && tick.value <= max);
         }
         if (opts.reverse) {
             ticks.reverse();
@@ -11331,7 +11710,8 @@ function updateLimits(limits, orig, angle, hLimits, vLimits) {
     if (hLimits.start < orig.l) {
         x = (orig.l - hLimits.start) / sin;
         limits.l = Math.min(limits.l, orig.l - x);
-    } else if (hLimits.end > orig.r) {
+    }
+    if (hLimits.end > orig.r) {
         x = (hLimits.end - orig.r) / sin;
         limits.r = Math.max(limits.r, orig.r + x);
     }
@@ -11600,9 +11980,13 @@ class RadialLinearScale extends LinearScaleBase {
         }
     }
     setCenterPoint(leftMovement, rightMovement, topMovement, bottomMovement) {
-        this.xCenter += Math.floor((leftMovement - rightMovement) / 2);
-        this.yCenter += Math.floor((topMovement - bottomMovement) / 2);
         this.drawingArea -= Math.min(this.drawingArea / 2, Math.max(leftMovement, rightMovement, topMovement, bottomMovement));
+        const maxX = this.width / 2 - this.drawingArea;
+        const maxY = this.height / 2 - this.drawingArea;
+        const x = (Math.min(leftMovement, this.width) - Math.min(rightMovement, this.width)) / 2;
+        const y = (Math.min(topMovement, this.height) - Math.min(bottomMovement, this.height)) / 2;
+        this.xCenter += Math.floor(_limitValue(x, -maxX, maxX));
+        this.yCenter += Math.floor(_limitValue(y, -maxY, maxY));
     }
     getIndexAngle(index) {
         const angleMultiplier = TAU / (this._pointLabels.length || 1);
@@ -11681,8 +12065,8 @@ class RadialLinearScale extends LinearScaleBase {
         }
         if (grid.display) {
             this.ticks.forEach((tick, index)=>{
-                if (index !== 0 || index === 0 && this.min < 0) {
-                    offset = this.getDistanceFromCenterForValue(tick.value);
+                offset = this.getDistanceFromCenterForValue(tick.value);
+                if (offset >= 1) {
                     const context = this.getContext(index);
                     const optsAtIndex = grid.setContext(context);
                     const optsAtIndexBorder = border.setContext(context);
@@ -11728,12 +12112,12 @@ class RadialLinearScale extends LinearScaleBase {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         this.ticks.forEach((tick, index)=>{
-            if (index === 0 && this.min >= 0 && !opts.reverse) {
+            offset = this.getDistanceFromCenterForValue(tick.value);
+            if (offset < 1 && this.min >= 0 && !opts.reverse) {
                 return;
             }
             const optsAtIndex = tickOpts.setContext(this.getContext(index));
             const tickFont = toFont(optsAtIndex.font);
-            offset = this.getDistanceFromCenterForValue(this.ticks[index].value);
             if (optsAtIndex.showLabelBackdrop) {
                 ctx.font = tickFont.string;
                 width = ctx.measureText(tick.label).width;
@@ -11863,16 +12247,17 @@ const INTERVALS = {
         ticks.push(timestamp);
     }
 }
- function setMajorTicks(scale, ticks, map, majorUnit) {
+ function setMajorTicks(scale, ticks, majorUnit) {
     const adapter = scale._adapter;
-    const first = +adapter.startOf(ticks[0].value, majorUnit);
-    const last = ticks[ticks.length - 1].value;
-    let major, index;
-    for(major = first; major <= last; major = +adapter.add(major, 1, majorUnit)){
-        index = map.get(major);
-        if (index >= 0) {
-            ticks[index].major = true;
+    let major = +adapter.startOf(ticks[0].value, majorUnit);
+    for (const tick of ticks){
+        if (major < tick.value) {
+            major = +adapter.add(major, 1, majorUnit);
+            if (major < tick.value) {
+                major = +adapter.startOf(tick.value, majorUnit);
+            }
         }
+        tick.major = major === tick.value;
     }
     return ticks;
 }
@@ -11889,11 +12274,7 @@ const INTERVALS = {
     if (ilen === 0 || !majorUnit) {
         return ticks;
     }
-     const map = new Map();
-    for(i = 0; i < ilen; ++i){
-        map.set(values[i], i);
-    }
-    return setMajorTicks(scale, ticks, map, majorUnit);
+    return setMajorTicks(scale, ticks, majorUnit);
 }
  function padRange(min, max, minDefined, maxDefined) {
     if (min === max && minDefined === maxDefined) {
@@ -11999,8 +12380,11 @@ class TimeScale extends Scale {
         }
         min = isNumberFinite(min) && !isNaN(min) ? min : +adapter.startOf(Date.now(), unit);
         max = isNumberFinite(max) && !isNaN(max) ? max : +adapter.endOf(Date.now(), unit) + 1;
-        this.min = Math.min(min, max - 1);
-        this.max = Math.max(min + 1, max);
+        const singleBound = minDefined !== maxDefined;
+        const barAtBound = singleBound && options.offset && options.bounds === 'data' && min === max && this.getDataTimestamps().includes(min);
+        const keepBound = singleBound && !barAtBound;
+        this.min = keepBound && minDefined ? min : Math.min(min, max - 1);
+        this.max = keepBound && maxDefined ? max : Math.max(min + 1, max);
         this._paddedValue = min === max ? min : undefined;
     }
  _getLabelBounds() {
@@ -12023,9 +12407,10 @@ class TimeScale extends Scale {
         const timestamps = tickOpts.source === 'labels' ? this.getLabelTimestamps() : this._generate();
         let { min, max } = this;
         if (options.bounds === 'ticks' && timestamps.length) {
-            min = this._userMin || timestamps[0];
-            max = this._userMax || timestamps[timestamps.length - 1];
-            Object.assign(this, padRange(min, max, !!this._userMin, !!this._userMax));
+            const { minDefined, maxDefined } = this.getUserBounds();
+            min = finiteOrDefault(this._userMin, timestamps[0]);
+            max = finiteOrDefault(this._userMax, timestamps[timestamps.length - 1]);
+            Object.assign(this, padRange(min, max, minDefined, maxDefined));
         }
         const ticks = _filterBetween(timestamps, min, max);
         this._unit = timeOpts.unit || (tickOpts.autoSkip ? determineUnitForAutoTicks(timeOpts.minUnit, this.min, this.max, this._getLabelCapacity(min)) : determineUnitForFormatting(this, ticks.length, timeOpts.minUnit, this.min, this.max));
@@ -12036,7 +12421,8 @@ class TimeScale extends Scale {
     }
     afterAutoSkip() {
         if (this.options.offsetAfterAutoskip) {
-            this.initOffsets(this.ticks.map((tick)=>+tick.value));
+            const timestamps = this.ticks.map((tick)=>+tick.value).sort(sorter);
+            this.initOffsets(timestamps);
         }
     }
  initOffsets(timestamps = []) {
@@ -12178,17 +12564,21 @@ class TimeScale extends Scale {
         return capacity > 0 ? capacity : 1;
     }
  getDataTimestamps() {
-        let timestamps = this._cache.data || [];
+        const cached = this._cache.data;
         let i, ilen;
-        if (timestamps.length) {
-            return timestamps;
+        if (cached && cached.length) {
+            return cached;
         }
         const metas = this.getMatchingVisibleMetas();
         if (this._normalized && metas.length) {
             return this._cache.data = metas[0].controller.getAllParsedValues(this);
         }
+        const timestamps = [];
         for(i = 0, ilen = metas.length; i < ilen; ++i){
-            timestamps = timestamps.concat(metas[i].controller.getAllParsedValues(this));
+            const values = metas[i].controller.getAllParsedValues(this);
+            for(let j = 0; j < values.length; ++j){
+                timestamps.push(values[j]);
+            }
         }
         return this._cache.data = this.normalize(timestamps);
     }
@@ -12200,7 +12590,10 @@ class TimeScale extends Scale {
         }
         const labels = this.getLabels();
         for(i = 0, ilen = labels.length; i < ilen; ++i){
-            timestamps.push(parse(this, labels[i]));
+            const timestamp = parse(this, labels[i]);
+            if (isNumberFinite(timestamp)) {
+                timestamps.push(timestamp);
+            }
         }
         return this._cache.labels = this._normalized ? timestamps : this.normalize(timestamps);
     }
@@ -12243,7 +12636,7 @@ class TimeSeriesScale extends TimeScale {
         const table = this._table = this.buildLookupTable(timestamps);
         this._minPos = interpolate(table, this.min);
         this._tableRange = interpolate(table, this.max) - this._minPos;
-        super.initOffsets(timestamps.filter((t)=>t !== null));
+        super.initOffsets(timestamps);
     }
  buildLookupTable(timestamps) {
         const { min, max } = this;
@@ -12272,7 +12665,7 @@ class TimeSeriesScale extends TimeScale {
             next = items[i + 1];
             prev = items[i - 1];
             curr = items[i];
-            if (Math.round((next + prev) / 2) !== curr) {
+            if (curr - prev !== next - curr) {
                 table.push({
                     time: curr,
                     pos: i / (ilen - 1)
