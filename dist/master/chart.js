@@ -1296,14 +1296,14 @@ class DatasetController {
         const count = arguments.length;
         this._sync([
             '_insertElements',
-            this.getDataset().data.length - count,
+            this._data.length - count,
             count
         ]);
     }
     _onDataPop() {
         this._sync([
             '_removeElements',
-            this.getDataset().data.length,
+            this._data.length,
             1
         ]);
     }
@@ -10980,6 +10980,43 @@ function findLabel(labels, raw, fromEnd) {
     }
     return i;
 }
+const SCANS_BEFORE_INDEX = 16;
+ class LabelIndex {
+    constructor(){
+        this._scans = 0;
+        this._labels = undefined;
+    }
+    _reset(labels) {
+        this._labels = labels;
+        this._size = 0;
+        this._first = new Map();
+        this._last = new Map();
+    }
+ prepare(labels, raw) {
+        if (Number.isNaN(raw) || isArray(raw) || this._scans++ < SCANS_BEFORE_INDEX) {
+            return false;
+        }
+        if (labels !== this._labels || labels.length < this._size || this._isStale(raw)) {
+            this._reset(labels);
+        }
+        for(let i = this._size; i < labels.length; i++){
+            (this._first.has(labels[i]) ? this._last : this._first).set(labels[i], i);
+        }
+        this._size = labels.length;
+        return true;
+    }
+    _isStale(raw) {
+        const first = this.first(raw);
+        return first !== -1 && (this._labels[first] !== raw || this._labels[this.last(raw)] !== raw);
+    }
+    first(raw) {
+        return valueOrDefault(this._first.get(raw), -1);
+    }
+    last(raw) {
+        return valueOrDefault(this._last.get(raw), this.first(raw));
+    }
+}
+const labelIndexes = new WeakMap();
 const addIfLabel = (labels, raw, index)=>{
     if (typeof raw === 'string' || isArray(raw)) {
         index = labels.push(raw) - 1;
@@ -10988,12 +11025,13 @@ const addIfLabel = (labels, raw, index)=>{
     }
     return index;
 };
-function findOrAddLabel(labels, raw, index) {
-    const first = findLabel(labels, raw);
+function findOrAddLabel(labels, raw, index, labelIndex) {
+    const indexed = labelIndex && labelIndex.prepare(labels, raw);
+    const first = indexed ? labelIndex.first(raw) : findLabel(labels, raw);
     if (first === -1) {
         return addIfLabel(labels, raw, index);
     }
-    const last = findLabel(labels, raw, true);
+    const last = indexed ? labelIndex.last(raw) : findLabel(labels, raw, true);
     return first !== last ? index : first;
 }
 const validIndex = (index, max)=>index === null ? null : _limitValue(Math.round(index), 0, max);
@@ -11022,12 +11060,14 @@ class CategoryScale extends Scale {
         this._labels = undefined;
         super.init(scaleOptions);
         this._labels = undefined;
+        labelIndexes.set(this, new LabelIndex());
     }
     getLabels() {
         return this._labels || (this._labels = super.getLabels().slice());
     }
     beforeLayout() {
         super.beforeLayout();
+        labelIndexes.delete(this);
         const options = this.options;
         this._userMin = this.parse(options.min);
         this._userMax = this.parse(options.max);
@@ -11039,7 +11079,7 @@ class CategoryScale extends Scale {
             return null;
         }
         const labels = this.getLabels();
-        index = isFinite(index) && sameLabel(labels[index], raw) ? index : findOrAddLabel(labels, raw, valueOrDefault(index, raw));
+        index = isFinite(index) && sameLabel(labels[index], raw) ? index : findOrAddLabel(labels, raw, valueOrDefault(index, raw), labels === this._labels && labelIndexes.get(this));
         return validIndex(index, labels.length - 1);
     }
     determineDataLimits() {
