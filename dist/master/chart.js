@@ -69,6 +69,11 @@ class Animator {
                 anims.running = false;
                 this._notify(chart, anims, date, 'complete');
                 anims.initial = false;
+                const size = chart._resizeBeforeDraw;
+                if (size && chart.ctx) {
+                    chart._resizeBeforeDraw = null;
+                    chart.resize(size.width, size.height);
+                }
             }
         });
         this._charts.forEach(({ running, items })=>{
@@ -8582,9 +8587,9 @@ function decodeTargetIndex(firstCh, index, target, count) {
 function _getTargetPixel(fill, scale) {
     let pixel = null;
     if (fill === 'start') {
-        pixel = scale.bottom;
+        pixel = scale.isHorizontal() ? scale.left : scale.bottom;
     } else if (fill === 'end') {
-        pixel = scale.top;
+        pixel = scale.isHorizontal() ? scale.right : scale.top;
     } else if (isObject(fill)) {
         pixel = scale.getPixelForValue(fill.value);
     } else if (scale.getBasePixel) {
