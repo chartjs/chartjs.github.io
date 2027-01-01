@@ -4501,15 +4501,15 @@ function getAreaCenter(element, area, useFinalPosition) {
  function getNearestRadialItems(chart, position, axis, useFinalPosition) {
     let items = [];
     function evaluationFunc(element, datasetIndex, index) {
-        const { startAngle, endAngle, circumference } = element.getProps([
+        const arc = element.getProps([
+            'x',
+            'y',
             'startAngle',
             'endAngle',
             'circumference'
         ], useFinalPosition);
-        const { angle } = getAngleFromPoint(element, {
-            x: position.x,
-            y: position.y
-        });
+        const { startAngle, endAngle, circumference } = arc;
+        const { angle } = getAngleFromPoint(arc, position);
         const fullCircle = valueOrDefault(circumference, endAngle - startAngle) >= TAU;
         if (fullCircle || startAngle !== endAngle && _angleBetween(angle, startAngle, endAngle)) {
             items.push({
@@ -12230,16 +12230,17 @@ const INTERVALS = {
         ticks.push(timestamp);
     }
 }
- function setMajorTicks(scale, ticks, map, majorUnit) {
+ function setMajorTicks(scale, ticks, majorUnit) {
     const adapter = scale._adapter;
-    const first = +adapter.startOf(ticks[0].value, majorUnit);
-    const last = ticks[ticks.length - 1].value;
-    let major, index;
-    for(major = first; major <= last; major = +adapter.add(major, 1, majorUnit)){
-        index = map.get(major);
-        if (index >= 0) {
-            ticks[index].major = true;
+    let major = +adapter.startOf(ticks[0].value, majorUnit);
+    for (const tick of ticks){
+        if (major < tick.value) {
+            major = +adapter.add(major, 1, majorUnit);
+            if (major < tick.value) {
+                major = +adapter.startOf(tick.value, majorUnit);
+            }
         }
+        tick.major = major === tick.value;
     }
     return ticks;
 }
@@ -12256,11 +12257,7 @@ const INTERVALS = {
     if (ilen === 0 || !majorUnit) {
         return ticks;
     }
-     const map = new Map();
-    for(i = 0; i < ilen; ++i){
-        map.set(values[i], i);
-    }
-    return setMajorTicks(scale, ticks, map, majorUnit);
+    return setMajorTicks(scale, ticks, majorUnit);
 }
  function padRange(min, max, minDefined, maxDefined) {
     if (min === max && minDefined === maxDefined) {
